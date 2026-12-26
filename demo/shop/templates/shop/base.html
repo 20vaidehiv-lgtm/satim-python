@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% block extra_head %}{% endblock %}
-  <title>{% block title %}Ciné Jasmin{% endblock %}</title>
+  <title>{% block title %}Ciné Achraf{% endblock %}</title>
   <link rel="icon" href="{% static "shop/icon.svg" %}">
   <link rel="stylesheet" href="{% static "satim/satim.css" %}">
   <link rel="stylesheet" href="{% static "shop/shop.css" %}">
@@ -12,7 +12,7 @@
 <body>
   <p class="banner">{{ t.banner }} <a href="https://github.com/aachraf94/satim-python">{{ t.code }}</a></p>
   <header>
-    <a class="brand" href="{% url "home" %}">Ciné Jasmin</a>
+    <a class="brand" href="{% url "home" %}">Ciné Achraf</a>
     <form class="languages" method="post" action="{% url "set_language" %}">{% csrf_token %}
       <button name="language" value="ar" lang="ar"{% if lang == "ar" %} aria-current="true"{% endif %}>العربية</button>
       <button name="language" value="fr" lang="fr"{% if lang == "fr" %} aria-current="true"{% endif %}>Français</button>

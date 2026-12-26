@@ -91,7 +91,7 @@ CAPTCHA_TEST_MODE = os.environ.get("CAPTCHA_TEST_MODE") == "1"
 
 SATIM = {
     "CLIENT": "shop.bank.client",  # the fake server, in this process
-    "MERCHANT_NAME": "Ciné Jasmin",
+    "MERCHANT_NAME": "Ciné Achraf",
     "EXPIRE_AFTER": 20 * 60,
 }
 LOGGING = {
