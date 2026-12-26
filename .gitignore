@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets and local data: never commit SATIM credentials
+.env
+.env.*
+!.env.example
+*.sqlite3
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
