@@ -1,4 +1,4 @@
-"""Settings of the demo shop. `DEMO_URL` is its public address."""
+"""Settings of the demo shop. `DEMO_URL` is its public address; Render gives it by itself."""
 
 import os
 import secrets
@@ -10,7 +10,8 @@ from django.utils.csp import CSP
 import satim.receipts
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEMO_URL = os.environ.get("DEMO_URL", "http://127.0.0.1:8000").rstrip("/")
+DEMO_URL = os.environ.get("DEMO_URL") or os.environ.get("RENDER_EXTERNAL_URL")
+DEMO_URL = (DEMO_URL or "http://127.0.0.1:8000").rstrip("/")
 IS_HTTPS = DEMO_URL.startswith("https://")
 
 # The demo starts empty each time, so the key can change too.
