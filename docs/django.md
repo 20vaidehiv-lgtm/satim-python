@@ -4,10 +4,8 @@ For Django 5.2, 6.0 and 6.1. It works on the databases that Django supports; use
 
 ## Install
 
-The package is not on PyPI yet, so install it from a copy of this repository:
-
 ```bash
-pip install "/path/to/satim-python[django]"
+pip install "satim-python[django] @ git+https://github.com/aachraf94/satim-python"
 ```
 
 ```python

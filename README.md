@@ -2,11 +2,11 @@
 
 Accept **CIB** and **Edahabia** card payments in any Python app through SATIM, the Algerian payment gateway. It works with **Django**, **FastAPI** and **Flask**, and has a **fake SATIM server** to try everything without an account.
 
-[Version française](README.fr.md)
+[Version française](https://github.com/aachraf94/satim-python/blob/main/README.fr.md)
 
-![The demo shop: buy a ticket, choose the bank's answer, get the receipt, refund it in the admin](docs/images/demo.gif)
+![The demo shop: buy a ticket, choose the bank's answer, get the receipt, refund it in the admin](https://raw.githubusercontent.com/aachraf94/satim-python/main/docs/images/demo.gif)
 
-> **Alpha, tested on a simulator only.** We have no SATIM account: the code follows public documentation and has never talked to the real gateway. It is not on PyPI yet.
+> **Alpha, tested on a simulator only.** We have no SATIM account: the code follows public documentation and has never talked to the real gateway.
 
 - **A small core:** register, confirm, status and refund, sync and async, fully typed, one dependency.
 - **Made to lose no order and deliver none twice:** the result always comes from SATIM, never from the return page, and customers who close the page are found again.
@@ -24,7 +24,16 @@ cd satim-python
 uv run --no-dev --group demo python demo/manage.py demo
 ```
 
-Open <http://127.0.0.1:8000>, buy a ticket and choose how the payment ends: accepted, refused, abandoned, or paid by a customer who never comes back. More in the [demo's page](demo/README.md).
+Open <http://127.0.0.1:8000>, buy a ticket and choose how the payment ends: accepted, refused, abandoned, or paid by a customer who never comes back. More in the [demo's page](https://github.com/aachraf94/satim-python/blob/main/demo/README.md).
+
+## Install
+
+The first release on PyPI is close. Until then, install from GitHub:
+
+```bash
+pip install "satim-python @ git+https://github.com/aachraf94/satim-python"
+pip install "satim-python[django] @ git+https://github.com/aachraf94/satim-python"  # or fastapi, flask
+```
 
 ## Use it
 
@@ -81,7 +90,7 @@ def deliver(payment, **kwargs):
     Order.objects.filter(pk=payment.reference).update(is_paid=True)
 ```
 
-You also get the result page with its receipt (print, PDF, e-mail) in Arabic, French and English, an admin that searches and refunds payments, and `manage.py satim_reconcile` for the customers who never come back. See the [Django guide](docs/django.md).
+You also get the result page with its receipt (print, PDF, e-mail) in Arabic, French and English, an admin that searches and refunds payments, and `manage.py satim_reconcile` for the customers who never come back. See the [Django guide](https://github.com/aachraf94/satim-python/blob/main/docs/django.md).
 
 ## FastAPI and Flask
 
@@ -91,7 +100,7 @@ from satim.fastapi import satim_router  # or: from satim.flask import satim_blue
 app.include_router(satim_router(satim, merchant="My shop", on_result=on_result), prefix="/payments")
 ```
 
-These routes receive the customer, ask SATIM for the result, call your `on_result(payment)` and show the receipt with its PDF. See the [guide](docs/fastapi-and-flask.md) and the [examples](examples).
+These routes receive the customer, ask SATIM for the result, call your `on_result(payment)` and show the receipt with its PDF. See the [guide](https://github.com/aachraf94/satim-python/blob/main/docs/fastapi-and-flask.md) and the [examples](https://github.com/aachraf94/satim-python/tree/main/examples).
 
 ## Test your own app
 
@@ -109,7 +118,7 @@ def test_payment():
         assert satim.confirm(order.order_id).is_paid
 ```
 
-More in the [fake server guide](docs/fake-server.md).
+More in the [fake server guide](https://github.com/aachraf94/satim-python/blob/main/docs/fake-server.md).
 
 ## With a real account
 
@@ -132,15 +141,15 @@ The money goes from SATIM to the merchant. This package never holds money and ne
 - [x] FastAPI and Flask
 - [ ] First release on PyPI
 - [ ] Demo shop online
-- [ ] Test with a real SATIM account: [can you help?](CONTRIBUTING.md)
+- [ ] Test with a real SATIM account: [can you help?](https://github.com/aachraf94/satim-python/blob/main/CONTRIBUTING.md)
 
 ## Documentation
 
-- [Django](docs/django.md)
-- [FastAPI and Flask](docs/fastapi-and-flask.md)
-- [The fake SATIM server](docs/fake-server.md)
-- [What we know about the SATIM API](docs/satim-api.md), and what is still uncertain
-- [Contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md)
+- [Django](https://github.com/aachraf94/satim-python/blob/main/docs/django.md)
+- [FastAPI and Flask](https://github.com/aachraf94/satim-python/blob/main/docs/fastapi-and-flask.md)
+- [The fake SATIM server](https://github.com/aachraf94/satim-python/blob/main/docs/fake-server.md)
+- [What we know about the SATIM API](https://github.com/aachraf94/satim-python/blob/main/docs/satim-api.md), and what is still uncertain
+- [Contributing](https://github.com/aachraf94/satim-python/blob/main/CONTRIBUTING.md) and [changelog](https://github.com/aachraf94/satim-python/blob/main/CHANGELOG.md)
 
 ## Disclaimer
 
@@ -148,4 +157,4 @@ This is an independent project. It is not affiliated with, endorsed by or certif
 
 ## License
 
-[MIT](LICENSE). The font of the PDF receipt, [Tajawal](src/satim/receipts/fonts/OFL.txt), has its own free licence.
+[MIT](https://github.com/aachraf94/satim-python/blob/main/LICENSE). The font of the PDF receipt, [Tajawal](https://github.com/aachraf94/satim-python/blob/main/src/satim/receipts/fonts/OFL.txt), has its own free licence.
