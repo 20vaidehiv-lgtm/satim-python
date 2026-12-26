@@ -40,7 +40,7 @@ async def buy(request: Request):
     return RedirectResponse(registered.form_url, status_code=303)
 ```
 
-`on_result` can be `async def` or `def`.
+`on_result` can be `async def` or `def`. If it fails, the customer reads that the payment is being checked, with the status 500, and the page asks again after 10 seconds.
 
 ## Flask
 
@@ -107,11 +107,10 @@ Both examples show where to run it.
 - **The receipt by e-mail.** `Receipt.of(...)` in `satim.receipts` makes the PDF, and you send it:
 
 ```python
-from datetime import UTC, datetime
-
 from satim.receipts import Receipt
 
-receipt = Receipt.of(payment, merchant="My shop", paid_at=datetime.now(UTC), language="fr")
+paid_at = satim.status(payment.order_id).paid_at  # only `status()` gives the date
+receipt = Receipt.of(payment, merchant="My shop", paid_at=paid_at, language="fr")
 attachment = receipt.pdf()
 ```
 

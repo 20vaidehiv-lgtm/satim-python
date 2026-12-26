@@ -4,6 +4,24 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A paid order is no longer read as refused when SATIM answers with error code 2 for "already confirmed": `confirm()` then reads the status of the order too.
+- Django: a payment that SATIM took, but with another amount or an unclear answer, is no longer marked as expired after an hour. The customer is not told to pay again, and the problem stays visible in the admin.
+- Django: "refunded" with the full amount still there is a problem to look at. It no longer delivers the order.
+- Django: a text of SATIM that is too long for the database no longer stops a payment from being saved.
+- Django: `satim_reconcile --every` goes on after a cut of the database.
+- Django: `Payment.objects.start()` checks everything before it saves, and too long data is a `SatimValidationError`.
+- FastAPI and Flask: the receipt has no date if SATIM does not give it, instead of the date of the day.
+- A date that SATIM sends in another format no longer hides the result of the payment.
+- A wrong port in `base_url` is a `SatimValidationError`.
+
+### Changed
+
+- If your own code fails when the customer comes back, they read that the payment is being checked and not to pay twice, instead of a bare error page. The status is still 500.
+- Django: `check --deploy` warns when the shop still uses SATIM's test server.
+- Django: checking many payments in the admin stops as soon as SATIM does not answer.
+
 ## [0.1.0] - 2026-12-26
 
 First release. Alpha: tested on the fake server only, never on the real gateway.
