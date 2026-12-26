@@ -7,7 +7,7 @@ from django.apps import AppConfig
 from django.conf import settings
 from django.core.checks import CheckMessage, Error, Tags, Warning, register
 
-from satim import Language
+from satim import CERTIFICATION_URL, STAGING_URL, Language
 from satim.django import conf
 
 
@@ -39,7 +39,14 @@ def check_settings(app_configs: Sequence[AppConfig] | None, **kwargs: Any) -> li
 
 @register(Tags.security, deploy=True)
 def check_deployment(app_configs: Sequence[AppConfig] | None, **kwargs: Any) -> list[CheckMessage]:
-    if str(conf.get("BASE_URL")).startswith("https://"):
+    if conf.get("CLIENT"):
         return []
-    text = 'SATIM["BASE_URL"] does not use HTTPS: the password would travel in clear'
-    return [Warning(text, id="satim.W002")]
+    address = str(conf.get("BASE_URL"))
+    if not address.startswith("https://"):
+        text = 'SATIM["BASE_URL"] does not use HTTPS: the password would travel in clear'
+        return [Warning(text, id="satim.W002")]
+    if address.rstrip("/") in (CERTIFICATION_URL, STAGING_URL):
+        text = 'SATIM["BASE_URL"] is a test server: anyone with a test card can "pay"'
+        hint = "For real payments, use satim.PRODUCTION_URL or the address in SATIM's guide."
+        return [Warning(text, hint=hint, id="satim.W003")]
+    return []

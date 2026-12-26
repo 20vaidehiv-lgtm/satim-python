@@ -18,8 +18,10 @@ from django.utils import translation
 from pypdf import PdfReader
 from pytest_django.fixtures import Settings
 
+from satim import CERTIFICATION_URL, PRODUCTION_URL
 from satim.django.forms import CheckoutForm
 from satim.django.models import Payment, Refund
+from satim.django.signals import payment_paid
 from satim.fake import FakeSatim
 from tests.conftest import Line
 from tests.test_django_payments import REFUND_500, new_payment, paid_payment
@@ -96,6 +98,23 @@ def test_when_satim_is_down_the_customer_waits(
     assert "Ne payez pas une deuxième fois" in page.content.decode()
     line.is_cut = False
     assert "Paiement accepté" in pay_and_come_back(browser, fake, payment)
+
+
+def test_when_the_shop_fails_the_customer_waits(
+    shop: list[str], browser: Client, fake: FakeSatim
+) -> None:
+    def broken(**kwargs: object) -> None:
+        raise RuntimeError("the shop has a bug")
+
+    payment = new_payment()
+    payment_paid.connect(broken)
+    try:
+        page = browser.get(fake.pay(payment.order_id or ""))
+    finally:
+        payment_paid.disconnect(broken)
+    assert page.status_code == 500
+    assert "Ne payez pas une deuxième fois" in page.content.decode()
+    assert "Paiement accepté" in browser.get(payment.get_absolute_url()).content.decode()
 
 
 def test_satim_texts_are_escaped(shop: list[str], browser: Client, fake: FakeSatim) -> None:
@@ -230,6 +249,18 @@ def test_admin_check(shop: list[str], fake: FakeSatim, line: Line) -> None:
     assert shop == ["paid"]
 
 
+def test_admin_checks_many_until_satim_is_down(shop: list[str], line: Line) -> None:
+    payments = [new_payment() for _ in range(3)]
+    line.is_cut = True
+    answer = staff("view_payment").post(
+        reverse("admin:satim_payment_changelist"),
+        {"action": "check_payments", "_selected_action": [payment.pk for payment in payments]},
+        follow=True,
+    )
+    assert "the next payments were not checked" in answer.content.decode()
+    assert Payment.objects.exclude(checked_at=None).count() == 1
+
+
 def test_admin_refund(shop: list[str], fake: FakeSatim) -> None:
     client = staff("view_payment", "refund_payment")
     payment = paid_payment(fake)
@@ -280,7 +311,10 @@ def test_checks(settings: Settings) -> None:
     def ids() -> set[str | None]:
         return {message.id for message in run_checks(include_deployment_checks=True)}
 
+    settings.SATIM = {**settings.SATIM, "BASE_URL": PRODUCTION_URL}
     assert not any(str(name).startswith("satim") for name in ids())
+    settings.SATIM = {**settings.SATIM, "BASE_URL": CERTIFICATION_URL}
+    assert "satim.W003" in ids()
     settings.SATIM = {"USERNAME": "x", "LANGUAGE": "de", "PASWORD": "x", "BASE_URL": "http://x"}
     assert {"satim.E002", "satim.E003", "satim.E004", "satim.W001", "satim.W002"} <= ids()
     del settings.SATIM
