@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
+First release. Alpha: tested on the fake server only, never on the real gateway.
+
 ### Added
 
 - Guides for Django, FastAPI and Flask, and the fake server; `CONTRIBUTING.md`.
@@ -16,3 +20,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fake SATIM server, from the command line (`python -m satim.fake`) or inside tests (`satim.fake.FakeSatim`): accepted, refused, abandoned and never confirmed payments.
 - `examples/quickstart.py`: a payment from start to end without a SATIM account.
 - Project setup: packaging, tests, linting and continuous integration.
+
+[Unreleased]: https://github.com/aachraf94/satim-python/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/aachraf94/satim-python/releases/tag/v0.1.0
