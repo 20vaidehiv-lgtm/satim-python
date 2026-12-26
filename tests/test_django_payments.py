@@ -452,6 +452,7 @@ def test_reconcile_command(shop: list[str], fake: FakeSatim) -> None:
         run("--every", "0")
 
 
+@pytest.mark.django_db(transaction=True)  # outside a transaction, as in real life
 def test_reconcile_goes_on_after_a_cut(
     shop: list[str], fake: FakeSatim, line: Line, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -26,7 +26,6 @@ class Command(BaseCommand):
         if pause is not None and pause < 1:
             raise CommandError("--every must be at least 1 second")
         while True:
-            close_old_connections()  # the database may have restarted during the pause
             try:
                 counts = reconcile()
             except SatimError as error:
@@ -43,3 +42,4 @@ class Command(BaseCommand):
             if pause is None:
                 return
             time.sleep(pause)
+            close_old_connections()  # the database may have restarted in the meantime

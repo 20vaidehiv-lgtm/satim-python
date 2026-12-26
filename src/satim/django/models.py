@@ -278,7 +278,8 @@ class Payment(models.Model):
 
     def _save_text(self, name: str, text: str | None) -> None:
         """Cut to the size of the field: a long text must not stop us from saving "paid"."""
-        setattr(self, name, (text or "")[: self._meta.get_field(name).max_length])
+        size = getattr(self._meta.get_field(name), "max_length", None)
+        setattr(self, name, (text or "")[:size])
 
     def _fail(self, *, expired: bool) -> list[Signal]:
         if self.state not in (Payment.State.CREATED, Payment.State.PENDING):

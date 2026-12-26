@@ -263,7 +263,7 @@ def test_code_2_may_mean_already_confirmed(
         is_status = request.url.path.endswith("/getOrderStatusExtended.do")
         return httpx.Response(200, json=second if is_status else first)
 
-    settings = {"username": "shop", "password": PASSWORD, "terminal_id": "E1"}
+    settings: dict[str, Any] = {"username": "shop", "password": PASSWORD, "terminal_id": "E1"}
 
     async def confirm_async() -> Payment:
         http = httpx.AsyncClient(transport=httpx.MockTransport(satim))

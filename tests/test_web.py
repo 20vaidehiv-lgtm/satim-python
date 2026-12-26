@@ -50,25 +50,32 @@ def call(app: FastAPI, url: str) -> httpx.Response:
 
 class MakeShop(Protocol):
     def __call__(
-        self, on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None
+        self,
+        on_result: Callable[[Payment], Any],
+        endpoints: Endpoints | None = None,
+        **options: Any,
     ) -> Get: ...
 
 
 @pytest.fixture(params=["fastapi", "flask"])
 def make_shop(request: pytest.FixtureRequest, line: Line) -> MakeShop:
-    def fastapi(on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None) -> Get:
+    def fastapi(
+        on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None, **options: Any
+    ) -> Get:
         http = httpx.AsyncClient(transport=AsyncLine(line))
         satim = AsyncSatimClient(**SETTINGS, http_client=http, endpoints=endpoints)
         app = FastAPI()
-        router = satim_router(satim, merchant="El Kitab", on_result=on_result)
+        router = satim_router(satim, merchant="El Kitab", on_result=on_result, **options)
         app.include_router(router, prefix="/payments")
         return lambda url: call(app, url)
 
-    def flask(on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None) -> Get:
+    def flask(
+        on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None, **options: Any
+    ) -> Get:
         http = httpx.Client(transport=line)
         satim = SatimClient(**SETTINGS, http_client=http, endpoints=endpoints)
         app = Flask("shop")
-        blueprint = satim_blueprint(satim, merchant="El Kitab", on_result=on_result)
+        blueprint = satim_blueprint(satim, merchant="El Kitab", on_result=on_result, **options)
         app.register_blueprint(blueprint, url_prefix="/payments")
         client = httpx.Client(transport=httpx.WSGITransport(app=app), base_url="http://shop.test")
         return lambda url: client.get(url)
