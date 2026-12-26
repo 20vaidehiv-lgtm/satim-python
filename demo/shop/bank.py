@@ -7,6 +7,7 @@ anyone could use the demo to redirect people to another site.
 import threading
 import time
 from collections.abc import Iterable
+from urllib.parse import urlsplit
 from wsgiref.types import StartResponse, WSGIEnvironment
 
 import httpx
@@ -24,7 +25,9 @@ fake = FakeSatim(username="demo", password="demo", timeout=10 * 60)
 
 
 def mounted(environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
-    """The fake server under `/bank`."""
+    """The fake server under `/bank`, at the public address of the demo."""
+    public = urlsplit(settings.DEMO_URL)
+    environ["wsgi.url_scheme"], environ["HTTP_HOST"] = public.scheme, public.netloc
     environ["SCRIPT_NAME"] = environ.get("SCRIPT_NAME", "") + PREFIX
     environ["PATH_INFO"] = environ["PATH_INFO"].removeprefix(PREFIX)
     return fake(environ, start_response)

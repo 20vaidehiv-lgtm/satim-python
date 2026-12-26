@@ -22,7 +22,7 @@ from satim.django.forms import CheckoutForm
 from satim.django.models import Payment, Refund
 from satim.fake import FakeSatim
 from tests.conftest import Line
-from tests.test_django_payments import new_payment, paid_payment
+from tests.test_django_payments import REFUND_500, new_payment, paid_payment
 
 State = Payment.State
 
@@ -233,9 +233,11 @@ def test_admin_check(shop: list[str], fake: FakeSatim, line: Line) -> None:
 def test_admin_refund(shop: list[str], fake: FakeSatim) -> None:
     client = staff("view_payment", "refund_payment")
     payment = paid_payment(fake)
-    data = {"action": "refund", "amount": "1500.01"}
+    data = REFUND_500 | {"amount": "1500.01"}
     assert "Only 1500.00 DZD" in client.post(manage(payment), data).content.decode()
-    client.post(manage(payment), data | {"amount": "500"}, follow=True)
+    client.post(manage(payment), REFUND_500)
+    double_click = client.post(manage(payment), REFUND_500, follow=True)
+    assert "in the meantime" in double_click.content.decode()
     payment.refresh_from_db()
     assert payment.refunded_amount == Decimal(500)
     refund = payment.refunds.get()
@@ -247,7 +249,7 @@ def test_admin_settles_an_unclear_refund(shop: list[str], fake: FakeSatim, line:
     client = staff("view_payment", "refund_payment")
     payment = paid_payment(fake)
     line.is_cut = True
-    answer = client.post(manage(payment), {"action": "refund", "amount": "500"}, follow=True)
+    answer = client.post(manage(payment), REFUND_500, follow=True)
     page = answer.content.decode()
     assert "Check the payment before you try again" in page
     assert "The customer was not refunded" in page
@@ -264,7 +266,7 @@ def test_admin_permissions(shop: list[str], fake: FakeSatim) -> None:
     page = client.get(manage(payment)).content.decode()
     assert "Refund the customer" not in page
     for action in ("refund", "done", "not_done"):
-        answer = client.post(manage(payment), {"action": action, "amount": "500"})
+        answer = client.post(manage(payment), REFUND_500 | {"action": action})
         assert answer.status_code == 403
     assert not payment.refunds.exists()
     User.objects.all().delete()

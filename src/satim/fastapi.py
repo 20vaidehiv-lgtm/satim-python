@@ -5,7 +5,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse
 
@@ -52,7 +52,7 @@ def satim_router(
             return None
 
     @router.get("/return", name="satim_return")
-    async def result(request: Request, order_id: OrderId, lang: Lang = None) -> Response:
+    async def result(order_id: OrderId, lang: Lang = None) -> Response:
         chosen = _web.language_named(lang, language)
         try:
             payment = await satim.confirm(order_id, language=chosen)
@@ -71,10 +71,7 @@ def satim_router(
             receipt = _web.receipt_of(
                 payment, await details_of(order_id), merchant=merchant, language=chosen
             )
-        pdf_url = request.url_for("satim_receipt").include_query_params(
-            orderId=order_id, lang=chosen
-        )
-        page = _web.result_page(payment, receipt, pdf_url=str(pdf_url), language=chosen)
+        page = _web.result_page(payment, receipt, language=chosen)
         return HTMLResponse(page.html, page.status, _web.NO_STORE)
 
     @router.get("/receipt.pdf", name="satim_receipt")

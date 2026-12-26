@@ -125,6 +125,9 @@ class PaymentAdmin(_PaymentAdmin):
             if form.is_valid():
                 self._refund(request, payment, form)
                 return self._back(payment)
+            if form.has_error("left"):  # the form is out of date: show a new one
+                self.message_user(request, str(form.errors["left"][0]), messages.ERROR)
+                return self._back(payment)
 
         context = {
             **self.admin_site.each_context(request),

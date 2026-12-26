@@ -35,7 +35,7 @@
   <h2>Refund</h2>
   <form method="post">{% csrf_token %}
     <fieldset class="module aligned"><div class="form-row">
-      {{ form.amount.errors }}{{ form.amount.label_tag }} {{ form.amount }}
+      {{ form.amount.errors }}{{ form.amount.label_tag }} {{ form.amount }}{{ form.left }}
       <div class="help">{{ form.amount.help_text }}</div>
     </div></fieldset>
     <div class="submit-row"><button class="button default" name="action" value="refund">Refund the customer</button></div>

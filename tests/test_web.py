@@ -92,7 +92,7 @@ def test_paid(make_shop: MakeShop, fake: FakeSatim, order: str) -> None:
     assert pdf.headers["Content-Type"] == "application/pdf"
     assert 'filename="receipt-A1.pdf"' in pdf.headers["Content-Disposition"]
     assert "1,500.00" in PdfReader(io.BytesIO(pdf.content)).pages[0].extract_text()
-    assert "/payments/receipt.pdf?orderId=" in page.text
+    assert f'href="receipt.pdf?orderId={order}&amp;lang=en"' in page.text
 
 
 def test_refused(make_shop: MakeShop, fake: FakeSatim, order: str) -> None:

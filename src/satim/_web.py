@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from html import escape
 from typing import cast, get_args
+from urllib.parse import urlencode
 
 from satim._api import Language
 from satim._texts import TEXTS
@@ -60,10 +61,10 @@ def receipt_of(
     )
 
 
-def result_page(
-    payment: Payment, receipt: Receipt | None, *, pdf_url: str, language: Language
-) -> Page:
+def result_page(payment: Payment, receipt: Receipt | None, *, language: Language) -> Page:
     texts = TEXTS[language]
+    # Relative, so it stays right behind a proxy.
+    pdf_url = "receipt.pdf?" + urlencode({"orderId": payment.order_id, "lang": language})
     if receipt is not None:
         rows = "".join(
             f"<div><dt>{escape(label)}</dt><dd><bdi>{escape(value)}</bdi></dd></div>"
