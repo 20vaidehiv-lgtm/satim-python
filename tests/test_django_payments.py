@@ -30,7 +30,7 @@ from satim.fake import FakeSatim, Refusal
 from tests.conftest import Line
 
 State = Payment.State
-REFUND_500 = {"action": "refund", "amount": "500"}
+REFUND_500 = {"action": "refund", "amount": "500", "left": "1500"}
 
 
 def new_payment(**changes: Any) -> Payment:
@@ -240,6 +240,15 @@ def test_refunds(shop: list[str], fake: FakeSatim) -> None:
     assert [refund.amount for refund in payment.refunds.all()] == [500, 1000]
     assert {refund.state for refund in payment.refunds.all()} == {"done"}
     assert shop == ["paid", "refunded", "refunded"]
+
+
+def test_a_refund_from_an_old_page_is_refused(shop: list[str], fake: FakeSatim) -> None:
+    payment = paid_payment(fake)
+    same = Payment.objects.get(pk=payment.pk)
+    payment.refund(500)
+    with pytest.raises(RefundError, match="in the meantime"):
+        same.refund(500)
+    assert payment.refunds.count() == 1
 
 
 def test_an_unpaid_payment_has_nothing_to_refund(shop: list[str]) -> None:

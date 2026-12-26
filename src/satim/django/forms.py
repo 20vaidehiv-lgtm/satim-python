@@ -27,12 +27,20 @@ class ReceiptEmailForm(forms.Form):
 
 class RefundForm(forms.Form):
     amount = forms.DecimalField(max_digits=12, decimal_places=2, min_value=from_centimes(50_00))
+    left = forms.DecimalField(widget=forms.HiddenInput)
+    """What could be refunded when the page was opened: a double click must not refund twice."""
 
     def __init__(self, *args: Any, payment: Payment, **kwargs: Any) -> None:
-        kwargs.setdefault("initial", {"amount": payment.amount_left})
+        left = payment.amount_left
+        kwargs.setdefault("initial", {"amount": left, "left": left})
         super().__init__(*args, **kwargs)
         self.payment = payment
         self.fields["amount"].help_text = f"In dinars, {payment.amount_left} at most."
+
+    def clean_left(self) -> Any:
+        if self.cleaned_data["left"] != self.payment.amount_left:
+            raise forms.ValidationError("This payment was refunded in the meantime. Look again.")
+        return self.cleaned_data["left"]
 
     def clean_amount(self) -> Any:
         amount = self.cleaned_data["amount"]

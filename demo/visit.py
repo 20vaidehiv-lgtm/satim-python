@@ -73,10 +73,11 @@ def main(url: str) -> None:
             browser, str(login.url), login.text, username="demo", password="demo", next=manage
         )
         page = expect("1200.00 at most", page)
-        expect("Partially refunded", send(browser, manage, page, action="refund", amount="600"))
+        refund = {"action": "refund", "amount": "600", "left": "1200.00"}
+        expect("Partially refunded", send(browser, manage, page, **refund))
         page = expect("Partially refunded", browser.get(ticket))
         page = expect("600.00 at most", browser.get(manage))
-        send(browser, manage, page, action="refund", amount="600")
+        send(browser, manage, page, **refund | {"left": "600.00"})
         expect("Ticket cancelled and refunded", browser.get(ticket))
         for path in ("/admin/auth/user/", "/admin/satim/payment/add/"):
             if browser.get(path).status_code != 403:

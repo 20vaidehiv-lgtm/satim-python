@@ -290,6 +290,8 @@ class Payment(models.Model):
         client = conf.get_client()
         with transaction.atomic(durable=True):
             payment = Payment.objects.select_for_update().get(pk=self.pk)
+            if payment.refunded_amount != self.refunded_amount:
+                raise RefundError("This payment was refunded in the meantime: look at it again")
             refund = payment._prepare_refund(amount, user)
         try:
             client.refund(refund.satim_order_id, refund.amount)
