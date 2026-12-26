@@ -95,6 +95,16 @@ def deliver(payment, **kwargs):
 
 You also get the result page with its receipt (print, PDF, e-mail) in Arabic, French and English, an admin that searches and refunds payments, and `manage.py satim_reconcile` for the customers who never come back. See the [Django guide](docs/django.md).
 
+## FastAPI and Flask
+
+```python
+from satim.fastapi import satim_router  # or: from satim.flask import satim_blueprint
+
+app.include_router(satim_router(satim, merchant="My shop", on_result=on_result), prefix="/payments")
+```
+
+These routes receive the customer, ask SATIM for the result, call your `on_result(payment)` and show the receipt with its PDF. See the [guide](docs/fastapi-and-flask.md) and the [examples](examples).
+
 ## With a real account
 
 Use your own credentials and one of `CERTIFICATION_URL` (the default), `STAGING_URL` or `PRODUCTION_URL` as `base_url`. Public sources disagree on some addresses, so compare them with the guide SATIM gave you. You can change them all:
@@ -114,7 +124,7 @@ The money goes from SATIM to the merchant. This package never holds money and ne
 - [x] Fake SATIM server
 - [x] Django: payment model, admin, return pages, receipt, command that re-checks unfinished payments
 - [x] [Demo shop](demo/README.md), to run on your computer
-- [ ] FastAPI and Flask
+- [x] FastAPI and Flask
 - [ ] First release on PyPI
 
 ## Development
