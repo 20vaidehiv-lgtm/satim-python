@@ -5,9 +5,10 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, Query, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse
+from starlette.exceptions import HTTPException
 
 from satim import _web
 from satim._api import Language
@@ -63,7 +64,15 @@ def satim_router(
             page = _web.waiting_page(chosen)
             return HTMLResponse(page.html, page.status, _web.NO_STORE)
         if _web.is_finished(payment):
-            response = await tell(payment)
+            try:
+                response = await tell(payment)
+            except HTTPException:
+                raise
+            except Exception:
+                # The customer may have paid: this page says not to pay twice, and asks again.
+                logger.exception("order %s: on_result failed", order_id)
+                page = _web.waiting_page(chosen, status=500)
+                return HTMLResponse(page.html, page.status, _web.NO_STORE)
             if response is not None:
                 return response
         receipt = None

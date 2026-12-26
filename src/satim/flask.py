@@ -5,6 +5,7 @@ from collections.abc import Callable
 
 from flask import Blueprint, abort, make_response, request
 from flask.typing import ResponseReturnValue
+from werkzeug.exceptions import HTTPException
 
 from satim import _web
 from satim._api import Language
@@ -55,7 +56,15 @@ def satim_blueprint(
             page = _web.waiting_page(chosen)
             return page.html, page.status, _web.NO_STORE
         if _web.is_finished(payment):
-            response = on_result(payment)
+            try:
+                response = on_result(payment)
+            except HTTPException:
+                raise
+            except Exception:
+                # The customer may have paid: this page says not to pay twice, and asks again.
+                logger.exception("order %s: on_result failed", order_id)
+                page = _web.waiting_page(chosen, status=500)
+                return page.html, page.status, _web.NO_STORE
             if response is not None:
                 return response
         receipt = None

@@ -8,12 +8,13 @@ from typing import Any, Protocol
 
 import httpx
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from flask import Flask, redirect
 from pypdf import PdfReader
+from werkzeug.exceptions import Conflict
 
-from satim import AsyncSatimClient, Payment, SatimClient
+from satim import AsyncSatimClient, Endpoints, Payment, SatimClient
 from satim.fake import FakeSatim, Refusal
 from satim.fastapi import satim_router
 from satim.flask import satim_blueprint
@@ -48,23 +49,26 @@ def call(app: FastAPI, url: str) -> httpx.Response:
 
 
 class MakeShop(Protocol):
-    def __call__(self, on_result: Callable[[Payment], Any], **options: Any) -> Get: ...
+    def __call__(
+        self, on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None
+    ) -> Get: ...
 
 
 @pytest.fixture(params=["fastapi", "flask"])
 def make_shop(request: pytest.FixtureRequest, line: Line) -> MakeShop:
-    def fastapi(on_result: Callable[[Payment], Any], **options: Any) -> Get:
+    def fastapi(on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None) -> Get:
         http = httpx.AsyncClient(transport=AsyncLine(line))
-        satim = AsyncSatimClient(**SETTINGS, http_client=http)
+        satim = AsyncSatimClient(**SETTINGS, http_client=http, endpoints=endpoints)
         app = FastAPI()
-        router = satim_router(satim, merchant="El Kitab", on_result=on_result, **options)
+        router = satim_router(satim, merchant="El Kitab", on_result=on_result)
         app.include_router(router, prefix="/payments")
         return lambda url: call(app, url)
 
-    def flask(on_result: Callable[[Payment], Any], **options: Any) -> Get:
-        satim = SatimClient(**SETTINGS, http_client=httpx.Client(transport=line))
+    def flask(on_result: Callable[[Payment], Any], endpoints: Endpoints | None = None) -> Get:
+        http = httpx.Client(transport=line)
+        satim = SatimClient(**SETTINGS, http_client=http, endpoints=endpoints)
         app = Flask("shop")
-        blueprint = satim_blueprint(satim, merchant="El Kitab", on_result=on_result, **options)
+        blueprint = satim_blueprint(satim, merchant="El Kitab", on_result=on_result)
         app.register_blueprint(blueprint, url_prefix="/payments")
         client = httpx.Client(transport=httpx.WSGITransport(app=app), base_url="http://shop.test")
         return lambda url: client.get(url)
@@ -137,8 +141,30 @@ def test_if_the_shop_fails_the_customer_does_not_see_paid(
     def broken(payment: Payment) -> None:
         raise RuntimeError("the shop has a bug")
 
-    get = make_shop(broken)
-    assert get(fake.pay(order)).status_code == 500
+    page = make_shop(broken)(fake.pay(order))
+    assert page.status_code == 500
+    assert "Ne payez pas une deuxième fois" in page.text
+
+
+@pytest.mark.parametrize(
+    ("make_shop", "error"),
+    [("fastapi", HTTPException(409)), ("flask", Conflict())],
+    indirect=["make_shop"],
+)
+def test_your_own_http_error(
+    make_shop: MakeShop, error: Exception, fake: FakeSatim, order: str
+) -> None:
+    def refuse(payment: Payment) -> None:
+        raise error
+
+    assert make_shop(refuse)(fake.pay(order)).status_code == 409
+
+
+def test_the_receipt_never_invents_a_date(make_shop: MakeShop, fake: FakeSatim, order: str) -> None:
+    get = make_shop(lambda payment: None, endpoints=Endpoints(status="/getOrderStatus.do"))
+    page = get(fake.pay(order)).text
+    assert "Paiement accepté" in page
+    assert "Date" not in page
 
 
 @pytest.mark.parametrize(

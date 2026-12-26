@@ -1,7 +1,6 @@
 """What the FastAPI and Flask routes share: read the answer, write the page. No framework here."""
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from html import escape
 from typing import cast, get_args
 from urllib.parse import urlencode
@@ -36,6 +35,7 @@ class Page:
 
 def language_named(name: str | None, default: Language) -> Language:
     """SATIM adds `lang` to the return address, and anyone can change it."""
+    name = (name or "").lower()
     return cast(Language, name) if name in get_args(Language) else default
 
 
@@ -54,11 +54,10 @@ def has_receipt(payment: Payment) -> bool:
 def receipt_of(
     payment: Payment, details: Payment | None, *, merchant: str, language: Language
 ) -> Receipt:
-    """`details` is the answer of `status()`: the only one with the date of the payment."""
+    """`details` is the answer of `status()`: the only one with the date of the payment. Without
+    it the receipt has no date: today's would be wrong when the customer opens it again later."""
     paid_at = details.paid_at if details else None
-    return Receipt.of(
-        payment, merchant=merchant, paid_at=paid_at or datetime.now(UTC), language=language
-    )
+    return Receipt.of(payment, merchant=merchant, paid_at=paid_at, language=language)
 
 
 def result_page(payment: Payment, receipt: Receipt | None, *, language: Language) -> Page:
@@ -88,12 +87,12 @@ def result_page(payment: Payment, receipt: Receipt | None, *, language: Language
     return waiting_page(language)
 
 
-def waiting_page(language: Language) -> Page:
-    """SATIM did not answer, or not clearly. The page asks again by itself."""
+def waiting_page(language: Language, *, status: int = 200) -> Page:
+    """SATIM did not answer clearly, or the shop failed. The page asks again by itself."""
     texts = TEXTS[language]
     body = f"<h1>{escape(texts.pending)}</h1><p>{escape(texts.pending_text)}</p>"
     refresh = '<meta http-equiv="refresh" content="10">'
-    return Page(200, _html(texts.pending, body, language, head=refresh))
+    return Page(status, _html(texts.pending, body, language, head=refresh))
 
 
 def _html(title: str, body: str, language: Language, *, head: str = "") -> str:
