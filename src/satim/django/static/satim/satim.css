@@ -1,0 +1,26 @@
+/* Everything starts with .satim, so it does not touch the rest of your site. */
+.satim { max-width: 34rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.6; }
+.satim h1 { font-size: 1.6rem; }
+.satim h2 { font-size: 1.1rem; }
+.satim-paid { color: #14753b; }
+.satim-refused { color: #b3261e; }
+.satim-receipt { margin: 0 0 1.5rem; }
+.satim-receipt div { display: flex; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid #d5d8dc; }
+.satim-receipt dt { flex: 0 0 45%; font-weight: 600; }
+.satim-receipt dd { margin: 0; overflow-wrap: anywhere; }
+.satim-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.satim-actions form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; flex-basis: 100%; }
+.satim-actions p { flex-basis: 100%; margin: 0; }
+.satim button, .satim-button { font: inherit; padding: .5rem 1rem; border: 1px solid #1d4f91; border-radius: .4rem; background: #1d4f91; color: #fff; text-decoration: none; cursor: pointer; }
+.satim button:focus-visible, .satim-button:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.satim [hidden] { display: none; }
+.satim input[type="email"], .satim input[type="text"] { font: inherit; padding: .45rem .6rem; border: 1px solid #7a828a; border-radius: .4rem; }
+.satim label input[type="email"] { display: block; }
+.satim-amount { font-size: 2rem; }
+.satim-field { margin: 1rem 0; }
+.satim .errorlist { color: #b3261e; margin: 0; padding: 0; list-style: none; }
+.satim-help { margin-top: 1.5rem; color: #4a5056; }
+
+@media print {
+  .satim-actions, .satim-back { display: none; }
+}
