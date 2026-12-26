@@ -3,7 +3,7 @@
 import logging
 from collections.abc import Callable
 
-from flask import Blueprint, abort, make_response, request, url_for
+from flask import Blueprint, abort, make_response, request
 from flask.typing import ResponseReturnValue
 
 from satim import _web
@@ -63,8 +63,7 @@ def satim_blueprint(
             receipt = _web.receipt_of(
                 payment, details_of(order_id), merchant=merchant, language=chosen
             )
-        pdf_url = url_for(".receipt", orderId=order_id, lang=chosen)
-        page = _web.result_page(payment, receipt, pdf_url=pdf_url, language=chosen)
+        page = _web.result_page(payment, receipt, language=chosen)
         return page.html, page.status, _web.NO_STORE
 
     @blueprint.get("/receipt.pdf")
