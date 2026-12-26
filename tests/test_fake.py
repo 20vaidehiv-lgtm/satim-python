@@ -271,6 +271,9 @@ def test_other_addresses(browser: httpx.Client) -> None:
         assert browser.get(f"http://satim.test{path}").status_code == 404
     assert browser.put("http://satim.test/").status_code == 405
     assert browser.post("http://satim.test/", content=b"x" * 70_000).status_code == 413
+    for length in ("abc", "-5"):
+        answer = browser.post("http://satim.test/", headers={"Content-Length": length})
+        assert answer.status_code == 400
 
 
 def test_on_a_real_port() -> None:

@@ -11,6 +11,7 @@ It follows public documentation, not a real SATIM account: passing here does not
 SATIM will accept your app.
 """
 
+import re
 import sys
 import threading
 import time
@@ -192,7 +193,10 @@ class FakeSatim:
             return _message(HTTPStatus.METHOD_NOT_ALLOWED, "Use GET or POST")
         path = environ.get("PATH_INFO") or "/"
         root = application_uri(environ).rstrip("/")
-        size = int(environ.get("CONTENT_LENGTH") or 0)
+        length = environ.get("CONTENT_LENGTH") or "0"
+        if not re.fullmatch(r"[0-9]{1,10}", length):
+            return _message(HTTPStatus.BAD_REQUEST, "Wrong Content-Length")
+        size = int(length)
         if size > _MAX_BODY:
             return _message(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Request too large")
         text = environ["wsgi.input"].read(size).decode(errors="replace") if method == "POST" else ""
