@@ -14,6 +14,8 @@ authors = [{ name = "Achraf Abdelkebir" }]
 keywords = ["satim", "cib", "edahabia", "algeria", "payment", "payment-gateway", "django", "fastapi", "flask"]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "Framework :: Flask",
     "Framework :: Django",
     "Framework :: Django :: 5.2",
     "Framework :: Django :: 6.0",
@@ -34,6 +36,8 @@ dependencies = [
 [project.optional-dependencies]
 pdf = ["fpdf2>=2.8.3", "uharfbuzz>=0.48"]
 django = ["django>=5.2", "satim-python[pdf]"]
+fastapi = ["fastapi>=0.115", "satim-python[pdf]"]
+flask = ["flask>=3", "satim-python[pdf]"]
 
 [project.urls]
 Repository = "https://github.com/aachraf94/satim-python"
@@ -48,7 +52,7 @@ dev = [
     "pytest>=9.2",
     "pytest-django>=4.14",
     "ruff>=0.17",
-    "satim-python[django]",
+    "satim-python[django,fastapi,flask]",
 ]
 demo = [
     "django>=6.1",
