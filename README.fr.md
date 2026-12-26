@@ -6,7 +6,7 @@ Accepter les paiements par carte **CIB** et **Edahabia** dans n'importe quelle a
 
 ![La boutique de démonstration : acheter un billet, choisir la réponse de la banque, recevoir le reçu, rembourser dans l'administration](docs/images/demo.gif)
 
-> **Version alpha, testée uniquement sur un simulateur.** Nous n'avons pas de compte SATIM : le code suit la documentation publique et n'a jamais parlé à la vraie passerelle. Il n'est pas encore sur PyPI.
+> **Version alpha, testée uniquement sur un simulateur.** Nous n'avons pas de compte SATIM : le code suit la documentation publique et n'a jamais parlé à la vraie passerelle.
 
 - **Un petit cœur :** enregistrer, confirmer, lire et rembourser, en synchrone et asynchrone, entièrement typé, une seule dépendance.
 - **Conçu pour ne perdre aucune commande et n'en livrer aucune deux fois :** le résultat vient toujours de SATIM, jamais de la page de retour, et les clients qui ferment la page sont retrouvés.
@@ -25,6 +25,15 @@ uv run --no-dev --group demo python demo/manage.py demo
 ```
 
 Ouvrez <http://127.0.0.1:8000>, achetez un billet et choisissez la fin du paiement : accepté, refusé, abandonné, ou payé par un client qui ne revient jamais. La suite est sur la [page de la démonstration](demo/README.md) (en anglais).
+
+## L'installer
+
+La première version sur PyPI est proche. En attendant, installez-le depuis GitHub :
+
+```bash
+pip install "satim-python @ git+https://github.com/aachraf94/satim-python"
+pip install "satim-python[django] @ git+https://github.com/aachraf94/satim-python"  # ou fastapi, flask
+```
 
 ## L'utiliser
 

@@ -24,6 +24,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv build
+      - run: uv run --isolated --no-project --with "$(ls dist/*.whl)[django,fastapi,flask]" python tests/smoke.py
 
   test:
     runs-on: ubuntu-latest

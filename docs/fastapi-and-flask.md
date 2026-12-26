@@ -10,7 +10,7 @@ Orders stay in your own database. Complete examples: [`examples/fastapi_app.py`]
 ## FastAPI
 
 ```bash
-pip install "/path/to/satim-python[fastapi]"
+pip install "satim-python[fastapi] @ git+https://github.com/aachraf94/satim-python"
 ```
 
 ```python
@@ -45,7 +45,7 @@ async def buy(request: Request):
 ## Flask
 
 ```bash
-pip install "/path/to/satim-python[flask]"
+pip install "satim-python[flask] @ git+https://github.com/aachraf94/satim-python"
 ```
 
 ```python

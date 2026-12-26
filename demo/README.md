@@ -37,7 +37,11 @@ Then open <http://127.0.0.1:8000>.
 
 ## Put it online
 
-Any host that runs a Docker image will do, with one instance only: the fake bank keeps its orders in memory. Everything is erased at each restart.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/aachraf94/satim-python)
+
+This button uses [`render.yaml`](../render.yaml) and the free plan of Render: the demo sleeps after 15 minutes without a visitor, and the next one waits about a minute.
+
+Any other host that runs a Docker image will do, with one instance only: the fake bank keeps its orders in memory. Everything is erased at each restart.
 
 | Variable | |
 |---|---|
