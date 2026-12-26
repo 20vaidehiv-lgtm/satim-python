@@ -2,6 +2,10 @@
 
 A small cinema, **Ciné Jasmin**, that sells tickets with the package. The fake SATIM server runs inside the shop, so you need no account and no money moves.
 
+**Online: <https://satim-demo.onrender.com>.** It sleeps when nobody visits it, so the first page can take a minute. Everything is erased when it sleeps.
+
+## Run it yourself
+
 From the root of the repository, with [uv](https://docs.astral.sh/uv/):
 
 ```bash

@@ -2,7 +2,7 @@
 
 Accepter les paiements par carte **CIB** et **Edahabia** dans n'importe quelle application Python avec SATIM, la passerelle de paiement algérienne. Il fonctionne avec **Django**, **FastAPI** et **Flask**, et contient un **faux serveur SATIM** pour tout essayer sans compte.
 
-[English version](README.md)
+**[Essayer la boutique de démonstration](https://satim-demo.onrender.com)** (sans compte, sans carte, sans argent ; la première visite peut prendre une minute) · [English version](README.md)
 
 ![La boutique de démonstration : acheter un billet, choisir la réponse de la banque, recevoir le reçu, rembourser dans l'administration](docs/images/demo.gif)
 
@@ -138,7 +138,7 @@ L'argent va de SATIM au marchand. Ce paquet ne détient jamais d'argent et ne vo
 - [x] Boutique de démonstration, à lancer sur votre ordinateur
 - [x] FastAPI et Flask
 - [x] Première version sur PyPI
-- [ ] Boutique de démonstration en ligne
+- [x] [Boutique de démonstration en ligne](https://satim-demo.onrender.com)
 - [ ] Essai avec un vrai compte SATIM : [pouvez-vous aider ?](CONTRIBUTING.md)
 
 ## Documentation
