@@ -35,7 +35,7 @@ def clock() -> Clock:
 
 
 @pytest.fixture
-def fake(clock: Clock) -> FakeSatim:
+def fake(clock: Clock) -> FakeSatim:  # with a clock, unlike the one in `conftest.py`
     return FakeSatim(timeout=600, clock=clock)
 
 

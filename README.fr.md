@@ -70,6 +70,25 @@ def test_payment():
         assert satim.confirm(order.order_id).is_paid
 ```
 
+## Django
+
+```python
+from satim.django.models import Payment
+from satim.django.signals import payment_paid
+
+
+def pay(request, order):
+    payment = Payment.objects.start(request=request, amount=order.total, reference=str(order.pk))
+    return redirect(payment.form_url)
+
+
+@receiver(payment_paid)  # envoyé une seule fois, quand SATIM dit que l'argent a été pris
+def deliver(payment, **kwargs):
+    Order.objects.filter(pk=payment.reference).update(is_paid=True)
+```
+
+Vous avez aussi la page de résultat avec son reçu (impression, PDF, e-mail) en arabe, français et anglais, une administration qui cherche et rembourse les paiements, et `manage.py satim_reconcile` pour les clients qui ne reviennent jamais. Voir le [guide Django](docs/django.md) (en anglais).
+
 ## Avec un vrai compte
 
 Utilisez vos identifiants et, comme `base_url`, `CERTIFICATION_URL` (par défaut), `STAGING_URL` ou `PRODUCTION_URL`. Les sources publiques ne sont pas d'accord sur certaines adresses : comparez-les avec le guide fourni par SATIM. Tout est modifiable :
@@ -87,7 +106,7 @@ L'argent va de SATIM au marchand. Ce paquet ne détient jamais d'argent et ne vo
 - [x] Mise en place du projet
 - [x] Client de base, synchrone et asynchrone
 - [x] Faux serveur SATIM
-- [ ] Django : modèle de paiement, administration, pages de retour, reçu, commande qui revérifie les paiements inachevés
+- [x] Django : modèle de paiement, administration, pages de retour, reçu, commande qui revérifie les paiements inachevés
 - [ ] Boutique de démonstration
 - [ ] FastAPI et Flask
 - [ ] Première version sur PyPI

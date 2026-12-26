@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/forms.css" %}">{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url "admin:index" %}">Home</a>
+&rsaquo; <a href="{% url opts|admin_urlname:"changelist" %}">{{ opts.verbose_name_plural|capfirst }}</a>
+&rsaquo; <a href="{% url opts|admin_urlname:"change" payment.pk %}">{{ payment }}</a>
+&rsaquo; Check or refund
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p><strong>{{ payment.get_state_display }}</strong>: {{ payment.amount }} DZD{% if payment.refunded_amount %}, {{ payment.refunded_amount }} DZD refunded{% endif %}</p>
+  {% if payment.problem %}<p class="errornote">{{ payment.problem }}</p>{% endif %}
+
+  <form method="post">{% csrf_token %}
+    <div class="submit-row"><button class="button" name="action" value="check">Check with SATIM</button></div>
+  </form>
+
+  {% if can_refund and unclear %}
+  <h2>Refund without a clear answer</h2>
+  <p>SATIM did not answer clearly when {{ unclear.amount }} DZD were refunded on {{ unclear.created_at }}.
+  Check the payment first. If that is not enough, look at the payment on SATIM's own site, then say what happened.</p>
+  <form method="post">{% csrf_token %}
+    <div class="submit-row">
+      <button class="button" name="action" value="done">The customer was refunded</button>
+      <button class="button" name="action" value="not_done">The customer was not refunded</button>
+    </div>
+  </form>
+  {% elif can_refund and payment.amount_left %}
+  <h2>Refund</h2>
+  <form method="post">{% csrf_token %}
+    <fieldset class="module aligned"><div class="form-row">
+      {{ form.amount.errors }}{{ form.amount.label_tag }} {{ form.amount }}
+      <div class="help">{{ form.amount.help_text }}</div>
+    </div></fieldset>
+    <div class="submit-row"><button class="button default" name="action" value="refund">Refund the customer</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

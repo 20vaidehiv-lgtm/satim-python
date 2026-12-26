@@ -7,6 +7,7 @@ import json
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Generic, Literal, TypeVar, get_args
 from urllib.parse import urlsplit
@@ -141,7 +142,7 @@ class Api:
         _check_url("return_url", return_url)
         data = {
             "orderNumber": order_number,
-            "amount": _checked_centimes(amount),
+            "amount": checked_centimes(amount),
             "currency": DZD,
             "returnUrl": return_url,
         }
@@ -174,7 +175,7 @@ class Api:
         return self._payment_call("status", self._endpoints.status, "orderId", order_id, language)
 
     def refund(self, order_id: str, amount: Decimal | int) -> Call[None]:
-        data = {"orderId": _checked_order_id(order_id), "amount": _checked_centimes(amount)}
+        data = {"orderId": _checked_order_id(order_id), "amount": checked_centimes(amount)}
         return self._call("refund", self._endpoints.refund, data, _read_refund, None)
 
     def _payment_call(
@@ -245,8 +246,15 @@ def _read_payment(operation: str, order_id: str, fields: Fields) -> Payment:
         message=params.text("respCode_desc") or fields.text("actionCodeDescription"),
         approval_code=fields.text("approvalCode") or card.text("approvalCode"),
         masked_card=fields.text("pan") or card.text("pan", "maskedPan"),
+        paid_at=_moment(fields.integer("authDateTime")),
         raw=fields.raw,
     )
+
+
+def _moment(milliseconds: int | None) -> datetime | None:
+    if not milliseconds:
+        return None
+    return datetime(1970, 1, 1, tzinfo=UTC) + timedelta(milliseconds=milliseconds)
 
 
 def _read_refund(fields: Fields) -> None:
@@ -264,7 +272,7 @@ def _known_status(code: int | None) -> OrderStatus | None:
         return None
 
 
-def _checked_centimes(amount: Decimal | int) -> str:
+def checked_centimes(amount: Decimal | int) -> str:
     centimes = to_centimes(amount)
     if centimes < MIN_CENTIMES:
         raise SatimValidationError(f"SATIM's minimum is 50 DZD, got {amount}")

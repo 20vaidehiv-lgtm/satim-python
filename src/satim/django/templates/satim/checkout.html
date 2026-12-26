@@ -1,0 +1,19 @@
+<form method="post" class="satim satim-checkout" dir="{{ direction }}">
+  {% csrf_token %}
+  <p>{{ texts.amount_to_pay }}<br><strong class="satim-amount"><bdi>{{ amount }}</bdi></strong></p>
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.is_hidden %}{{ field }}
+    {% elif field.name == "accept_terms" %}
+      <div class="satim-field">{{ field.errors }}
+        <label>{{ field }} {{ field.label }}</label>
+        {% if terms_url %}<a href="{{ terms_url }}" target="_blank" rel="noopener">{{ texts.terms_link }}</a>{% endif %}
+      </div>
+    {% else %}
+      <div class="satim-field">{{ field.errors }}{{ field.label_tag }} {{ field }}</div>
+    {% endif %}
+  {% endfor %}
+  <button>{{ texts.pay }}</button>
+  <p>{{ texts.redirect_notice }}</p>
+  <p class="satim-help">{{ texts.help }}</p>
+</form>

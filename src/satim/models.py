@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from decimal import Decimal
 from enum import IntEnum
 from typing import Any
@@ -62,6 +63,8 @@ class Payment:
     """SATIM's text for the customer. The return page has to show it."""
     approval_code: str | None
     masked_card: str | None
+    paid_at: datetime | None
+    """Only `status()` gives it."""
     raw: Mapping[str, Any] = field(repr=False)
     """The full answer. It holds the customer's name and card expiry date: do not log it."""
 

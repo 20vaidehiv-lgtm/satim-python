@@ -1,0 +1,43 @@
+{% extends "satim/base.html" %}
+{% load static %}
+
+{% block title %}{% if receipt %}{{ texts.paid }}{% elif is_waiting %}{{ texts.pending }}{% else %}{{ texts.refused }}{% endif %}{% endblock %}
+
+{% block extra_head %}{{ block.super }}{% if is_waiting %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
+
+{% block content %}
+<section class="satim" dir="{{ direction }}" lang="{{ payment.language }}">
+  {% if receipt %}
+    <h1 class="satim-paid">{{ texts.paid }}</h1>
+    {% if receipt.message %}<p>{{ receipt.message }}</p>{% endif %}
+    <h2>{{ receipt.title }}</h2>
+    <dl class="satim-receipt">
+      {% for label, value in receipt.rows %}<div><dt>{{ label }}</dt><dd><bdi>{{ value }}</bdi></dd></div>
+      {% endfor %}
+    </dl>
+    <div class="satim-actions">
+      <button type="button" data-satim-print hidden>{{ texts.print }}</button>
+      <a class="satim-button" href="{% url "satim:receipt-pdf" payment.token %}">{{ texts.download }}</a>
+      {% if can_email %}
+      <form method="post" action="{% url "satim:receipt-email" payment.token %}">
+        {% csrf_token %}
+        <label>{{ texts.email }} <input type="email" name="email" autocomplete="email" dir="ltr" required></label>
+        <button>{{ texts.send }}</button>
+      </form>
+      {% endif %}
+      {% if email == "sent" %}<p role="status">{{ texts.email_sent }}</p>
+      {% elif email == "failed" %}<p role="alert">{{ texts.email_failed }}</p>{% endif %}
+    </div>
+    <script src="{% static "satim/satim.js" %}" defer></script>
+  {% elif is_waiting %}
+    <h1>{{ texts.pending }}</h1>
+    <p>{{ texts.pending_text }}</p>
+  {% else %}
+    <h1 class="satim-refused">{{ texts.refused }}</h1>
+    <p>{% if payment.message %}{{ payment.message }}{% else %}{{ texts.refused_text }}{% endif %}</p>
+    <p>{{ texts.order_number }}: <bdi>{{ payment.order_number }}</bdi></p>
+  {% endif %}
+  <p class="satim-help">{{ texts.help }}</p>
+  {% if payment.next_url %}<p class="satim-back"><a href="{{ payment.next_url }}">{{ texts.back }}</a></p>{% endif %}
+</section>
+{% endblock %}

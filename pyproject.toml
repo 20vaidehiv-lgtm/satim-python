@@ -8,30 +8,53 @@ dynamic = ["version"]
 description = "Accept CIB and Edahabia card payments in Python through SATIM, the Algerian payment gateway (unofficial)"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND OFL-1.1"  # OFL: the font of the receipts
+license-files = ["LICENSE", "src/satim/receipts/fonts/OFL.txt"]
 authors = [{ name = "Achraf Abdelkebir" }]
 keywords = ["satim", "cib", "edahabia", "algeria", "payment", "payment-gateway", "django", "fastapi", "flask"]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
 ]
 dependencies = [
     "httpx>=0.27,<1",
 ]
 
+[project.optional-dependencies]
+pdf = ["fpdf2>=2.8.3", "uharfbuzz>=0.48"]
+django = ["django>=5.2", "satim-python[pdf]"]
+
 [project.urls]
 Repository = "https://github.com/aachraf94/satim-python"
 Issues = "https://github.com/aachraf94/satim-python/issues"
 
 [dependency-groups]
-dev = ["mypy>=2.5", "pytest>=9.2", "ruff>=0.17"]
+dev = [
+    "django-stubs>=6.1",
+    "mypy>=2.5",
+    "psycopg[binary]>=3.3",
+    "pypdf>=6",
+    "pytest>=9.2",
+    "pytest-django>=4.14",
+    "ruff>=0.17",
+    "satim-python[django]",
+]
+
+[tool.uv.sources]
+satim-python = { workspace = true }
+
+[tool.uv.workspace]
 
 [tool.hatch.version]
 path = "src/satim/__init__.py"
@@ -42,9 +65,13 @@ packages = ["src/satim"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+DJANGO_SETTINGS_MODULE = "tests.django_settings"
+pythonpath = ["."]
+filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "RUF"]
@@ -54,4 +81,8 @@ select = ["E", "F", "I", "UP", "B", "S", "RUF"]
 
 [tool.mypy]
 strict = true
+plugins = ["mypy_django_plugin.main"]
 files = ["src", "tests", "examples"]
+
+[tool.django-stubs]
+django_settings_module = "tests.django_settings"

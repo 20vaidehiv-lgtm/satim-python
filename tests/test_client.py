@@ -194,6 +194,7 @@ def test_status_reads_the_extended_answer() -> None:
             "amount": 150000,
             "cardAuthInfo": {"pan": "628058**7215", "approvalCode": "222340"},
             "paymentAmountInfo": {"depositedAmount": 100000},
+            "authDateTime": 1783419253424,
         }
     )
     payment = client(satim).status("abc")
@@ -202,6 +203,7 @@ def test_status_reads_the_extended_answer() -> None:
     assert (payment.amount, payment.deposited_amount) == (Decimal(1500), Decimal(1000))
     assert (payment.masked_card, payment.approval_code) == ("628058**7215", "222340")
     assert payment.message == "Accepted"
+    assert str(payment.paid_at) == "2026-07-07 10:14:13.424000+00:00"
 
 
 @pytest.mark.parametrize(
