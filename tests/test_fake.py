@@ -88,9 +88,18 @@ def test_accepted_payment(fake: FakeSatim, satim: SatimClient) -> None:
 def test_refused_payment(fake: FakeSatim, satim: SatimClient, reason: Refusal) -> None:
     order = new_order(satim, fail_url="https://shop.test/failed", language="en")
     assert fake.refuse(order.order_id, reason).startswith("https://shop.test/failed?orderId=")
-    for payment in (satim.confirm(order.order_id), satim.status(order.order_id)):
+    for ask in (satim.confirm, satim.status):
+        payment = ask(order.order_id, language="en")
         assert payment.is_refused
         assert payment.message == reason.value.messages["EN"]
+
+
+def test_the_answer_is_in_the_language_of_the_question(fake: FakeSatim) -> None:
+    satim = connect(fake, language="ar")
+    order = new_order(satim)
+    fake.pay(order.order_id)
+    assert satim.confirm(order.order_id).message == "تم قبول الدفع"
+    assert satim.confirm(order.order_id, language="en").message == "Your payment was accepted"
 
 
 def test_abandoned_order_expires(satim: SatimClient, clock: Clock) -> None:

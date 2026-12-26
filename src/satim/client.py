@@ -80,7 +80,8 @@ class SatimClient:
         """Ask for the result and tell SATIM that you have it.
 
         Call it when the customer comes back, and later for those who never do: SATIM cancels
-        a payment that nobody confirms.
+        a payment that nobody confirms. `payment.message` is in `language`: pass the one the
+        order was registered with, or the customer sees two languages.
         """
         return self._send(self._api.confirm(order_id, language=language))
 

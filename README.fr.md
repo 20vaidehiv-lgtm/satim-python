@@ -42,6 +42,7 @@ if payment.is_paid and payment.amount == 1500:
 - **Ne faites jamais confiance à la page de retour.** Le client peut ouvrir son adresse sans payer : seul `confirm()` dit la vérité.
 - **Confirmez aussi pour les clients qui ne reviennent jamais.** SATIM ne rappelle pas votre application et annule un paiement que personne ne confirme.
 - **`satim.status(order_id)`** lit un paiement sans le confirmer, et **`satim.refund(order_id, 500)`** rembourse.
+- **Gardez une seule langue.** `language="ar"`, `"fr"` (par défaut) ou `"en"` se donne au client, ou à chaque appel : la même pour `register` et `confirm`.
 - **Asynchrone :** `AsyncSatimClient` a les mêmes appels, avec `await`.
 
 Une carte refusée est un résultat normal : `payment.is_refused`, avec le texte de SATIM pour le client dans `payment.message`. Les vrais problèmes lèvent une `SatimError` :

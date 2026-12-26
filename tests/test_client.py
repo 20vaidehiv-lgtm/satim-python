@@ -149,8 +149,9 @@ def test_wrong_data_is_refused_before_any_call(change: dict[str, Any], message: 
 @pytest.mark.parametrize("name", ["username", "password", "terminal_id", "base_url"])
 def test_a_setting_cannot_be_empty(name: str) -> None:
     settings: dict[str, Any] = {"username": "u", "password": "p", "terminal_id": "t"}
+    settings[name] = ""
     with pytest.raises(SatimValidationError, match=name):
-        SatimClient(**(settings | {name: ""}))
+        SatimClient(**settings)
 
 
 @pytest.mark.parametrize(
