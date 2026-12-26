@@ -4,23 +4,90 @@ Accepter les paiements par carte **CIB** et **Edahabia** dans n'importe quelle a
 
 [English version](README.md)
 
-> **En cours de développement.** Rien n'est encore utilisable. La feuille de route indique ce qui est fait.
+> **Version alpha, testée uniquement sur un simulateur.** Nous n'avons pas de compte SATIM : le code suit la documentation publique et n'a jamais parlé à la vraie passerelle. Il n'est pas encore sur PyPI.
 
-## Ce que le paquet fera
+## L'essayer en deux minutes
 
-- **Client de base :** créer, confirmer, vérifier et rembourser un paiement, en mode synchrone ou asynchrone, dans tout projet Python.
-- **Paiements inachevés :** SATIM ne rappelle pas votre application ; le paquet revérifiera donc les paiements quand le client ferme la page.
-- **Faux serveur SATIM :** tester des paiements acceptés, refusés et abandonnés sans compte marchand.
-- **Django, FastAPI et Flask :** des éléments prêts à l'emploi au-dessus du client de base.
+Il faut [uv](https://docs.astral.sh/uv/), mais pas de compte SATIM.
+
+```bash
+uv sync
+uv run python -m satim.fake              # premier terminal : le faux serveur SATIM
+uv run python examples/quickstart.py     # second terminal : un paiement du début à la fin
+```
+
+Ouvrez l'adresse affichée et choisissez la fin du paiement : accepté, refusé, abandonné, ou payé par un client qui ne revient jamais.
+
+## L'utiliser
+
+```python
+from satim import SatimClient
+
+satim = SatimClient(
+    username="fake",
+    password="fake",
+    terminal_id="E000000001",
+    base_url="http://127.0.0.1:8765/payment/rest",
+)
+
+order = satim.register(order_number="CMD0001", amount=1500, return_url="https://shop.dz/return")
+# Enregistrez order.order_id, puis envoyez le client vers order.form_url
+
+payment = satim.confirm(order.order_id)
+if payment.is_paid and payment.amount == 1500:
+    ...  # Livrez la commande, une seule fois
+```
+
+- **Les montants sont en dinars**, en `int` ou `Decimal`. Un `float` est refusé.
+- **Ne faites jamais confiance à la page de retour.** Le client peut ouvrir son adresse sans payer : seul `confirm()` dit la vérité.
+- **Confirmez aussi pour les clients qui ne reviennent jamais.** SATIM ne rappelle pas votre application et annule un paiement que personne ne confirme.
+- **`satim.status(order_id)`** lit un paiement sans le confirmer, et **`satim.refund(order_id, 500)`** rembourse.
+- **Gardez une seule langue.** `language="ar"`, `"fr"` (par défaut) ou `"en"` se donne au client, ou à chaque appel : la même pour `register` et `confirm`.
+- **Asynchrone :** `AsyncSatimClient` a les mêmes appels, avec `await`.
+
+Une carte refusée est un résultat normal : `payment.is_refused`, avec le texte de SATIM pour le client dans `payment.message`. Les vrais problèmes lèvent une `SatimError` :
+
+| Erreur | Sens |
+|---|---|
+| `SatimValidationError` | Données incorrectes. Rien n'a été envoyé. |
+| `SatimApiError` | SATIM a refusé l'appel. Voir `code` et `message`. |
+| `SatimConnectionError` | Pas de réponse. L'appel a pu aboutir quand même : vérifiez le paiement avant de refaire un remboursement. |
+| `SatimResponseError` | Une réponse illisible. Même conseil. |
+
+## Tester votre application
+
+Le faux serveur fonctionne aussi dans vos tests, sur un port libre :
+
+```python
+from satim import SatimClient
+from satim.fake import FakeSatim
+
+
+def test_payment():
+    with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
+        order = satim.register(order_number="A1", amount=1500, return_url="https://shop.dz/return")
+        fake.pay(order.order_id)  # ou fake.refuse(...), ou fake.expire(...)
+        assert satim.confirm(order.order_id).is_paid
+```
+
+## Avec un vrai compte
+
+Utilisez vos identifiants et, comme `base_url`, `CERTIFICATION_URL` (par défaut), `STAGING_URL` ou `PRODUCTION_URL`. Les sources publiques ne sont pas d'accord sur certaines adresses : comparez-les avec le guide fourni par SATIM. Tout est modifiable :
+
+```python
+from satim import Endpoints, SatimClient
+
+SatimClient(..., base_url="https://...", endpoints=Endpoints(confirm="/confirmOrder.do"))
+```
 
 L'argent va de SATIM au marchand. Ce paquet ne détient jamais d'argent et ne voit jamais les numéros de carte : le client les saisit sur la page de SATIM.
 
 ## Feuille de route
 
 - [x] Mise en place du projet
-- [ ] Client de base
-- [ ] Faux serveur SATIM
-- [ ] Django : modèle de paiement, administration, pages de retour, reçu, commande de revérification
+- [x] Client de base, synchrone et asynchrone
+- [x] Faux serveur SATIM
+- [ ] Django : modèle de paiement, administration, pages de retour, reçu, commande qui revérifie les paiements inachevés
 - [ ] Boutique de démonstration
 - [ ] FastAPI et Flask
 - [ ] Première version sur PyPI

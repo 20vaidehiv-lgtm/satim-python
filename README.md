@@ -4,23 +4,90 @@ Accept **CIB** and **Edahabia** card payments in any Python app through SATIM, t
 
 [Version française](README.fr.md)
 
-> **Work in progress.** Nothing is usable yet. The roadmap below shows what is done.
+> **Alpha, tested on a simulator only.** We have no SATIM account: the code follows public documentation and has never talked to the real gateway. It is not on PyPI yet.
 
-## What it will do
+## Try it in two minutes
 
-- **Core client:** create, confirm, check and refund a payment, sync or async, in any Python project.
-- **Unfinished payments:** SATIM does not call your app back, so the package will re-check payments when the customer closes the page.
-- **Fake SATIM server:** test accepted, refused and abandoned payments without a merchant account.
-- **Django, FastAPI and Flask:** ready-made parts on top of the core.
+You need [uv](https://docs.astral.sh/uv/), but no SATIM account.
+
+```bash
+uv sync
+uv run python -m satim.fake              # first terminal: the fake SATIM server
+uv run python examples/quickstart.py     # second terminal: a payment from start to end
+```
+
+Open the address it prints and choose how the payment ends: accepted, refused, abandoned, or paid by a customer who never comes back.
+
+## Use it
+
+```python
+from satim import SatimClient
+
+satim = SatimClient(
+    username="fake",
+    password="fake",
+    terminal_id="E000000001",
+    base_url="http://127.0.0.1:8765/payment/rest",
+)
+
+order = satim.register(order_number="CMD0001", amount=1500, return_url="https://shop.dz/return")
+# Save order.order_id, then send the customer to order.form_url
+
+payment = satim.confirm(order.order_id)
+if payment.is_paid and payment.amount == 1500:
+    ...  # Deliver the order, once
+```
+
+- **Amounts are in dinars**, as `int` or `Decimal`. A `float` is refused.
+- **Never trust the return page.** The customer can open its address without paying: only `confirm()` tells the truth.
+- **Confirm the customers who never come back too.** SATIM does not call your app, and it cancels a payment that nobody confirms.
+- **`satim.status(order_id)`** reads a payment without confirming it, and **`satim.refund(order_id, 500)`** gives money back.
+- **Keep one language.** `language="ar"`, `"fr"` (the default) or `"en"` goes in the client, or in each call: the same for `register` and `confirm`.
+- **Async:** `AsyncSatimClient` has the same calls, with `await`.
+
+A refused card is a normal result: `payment.is_refused`, with SATIM's text for the customer in `payment.message`. Real problems raise a `SatimError`:
+
+| Error | Meaning |
+|---|---|
+| `SatimValidationError` | Wrong data. Nothing was sent. |
+| `SatimApiError` | SATIM refused the call. See `code` and `message`. |
+| `SatimConnectionError` | No answer. The call may still have gone through: check the payment before you repeat a refund. |
+| `SatimResponseError` | An answer we cannot read. Same advice. |
+
+## Test your own app
+
+The fake server also runs inside your tests, on a free port:
+
+```python
+from satim import SatimClient
+from satim.fake import FakeSatim
+
+
+def test_payment():
+    with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
+        order = satim.register(order_number="A1", amount=1500, return_url="https://shop.dz/return")
+        fake.pay(order.order_id)  # or fake.refuse(...), or fake.expire(...)
+        assert satim.confirm(order.order_id).is_paid
+```
+
+## With a real account
+
+Use your own credentials and one of `CERTIFICATION_URL` (the default), `STAGING_URL` or `PRODUCTION_URL` as `base_url`. Public sources disagree on some addresses, so compare them with the guide SATIM gave you. You can change them all:
+
+```python
+from satim import Endpoints, SatimClient
+
+SatimClient(..., base_url="https://...", endpoints=Endpoints(confirm="/confirmOrder.do"))
+```
 
 The money goes from SATIM to the merchant. This package never holds money and never sees card numbers: the customer enters them on SATIM's page.
 
 ## Roadmap
 
 - [x] Project setup
-- [ ] Core client
-- [ ] Fake SATIM server
-- [ ] Django: payment model, admin, return pages, receipt, re-check command
+- [x] Core client, sync and async
+- [x] Fake SATIM server
+- [ ] Django: payment model, admin, return pages, receipt, command that re-checks unfinished payments
 - [ ] Demo shop
 - [ ] FastAPI and Flask
 - [ ] First release on PyPI
