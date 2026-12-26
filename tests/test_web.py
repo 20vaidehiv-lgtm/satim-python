@@ -3,6 +3,7 @@
 import asyncio
 import io
 from collections.abc import Callable
+from decimal import Decimal
 from typing import Any, Protocol
 
 import httpx
@@ -80,12 +81,12 @@ def order(satim: SatimClient) -> str:
 def test_paid(make_shop: MakeShop, fake: FakeSatim, order: str) -> None:
     results: list[Payment] = []
     get = make_shop(results.append)
-    page = get(fake.pay(order) + "&lang=en")
+    page = get(fake.pay(order).replace("lang=fr", "lang=en"))
     assert page.status_code == 200
     for text in ("Payment accepted", "El Kitab", "1,500.00", order, "3020", 'dir="ltr"'):
         assert text in page.text
     assert page.headers["Cache-Control"] == "no-store"
-    assert [(result.is_paid, result.amount) for result in results] == [(True, 1500)]
+    assert [(result.is_paid, result.amount) for result in results] == [(True, Decimal(1500))]
 
     pdf = get(f"/payments/receipt.pdf?orderId={order}&lang=en")
     assert pdf.headers["Content-Type"] == "application/pdf"
@@ -97,7 +98,7 @@ def test_paid(make_shop: MakeShop, fake: FakeSatim, order: str) -> None:
 def test_refused(make_shop: MakeShop, fake: FakeSatim, order: str) -> None:
     results: list[Payment] = []
     get = make_shop(results.append)
-    page = get(fake.refuse(order, Refusal.EXPIRED_CARD) + "&lang=ar")
+    page = get(fake.refuse(order, Refusal.EXPIRED_CARD).replace("lang=fr", "lang=ar"))
     assert 'dir="rtl"' in page.text
     assert "3020" in page.text
     assert [result.is_refused for result in results] == [True]
