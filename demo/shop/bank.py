@@ -4,6 +4,7 @@ The shop calls it in memory. Visitors only get its payment page: if they could c
 anyone could use the demo to redirect people to another site.
 """
 
+import logging
 import threading
 import time
 from collections.abc import Iterable
@@ -17,6 +18,8 @@ from django.db import close_old_connections
 from satim import SatimClient, SatimError
 from satim.django.models import reconcile
 from satim.fake import FakeSatim
+
+logger = logging.getLogger("satim")
 
 PREFIX = "/bank"
 PAYMENT_PAGE = f"{PREFIX}/payment/page"
@@ -54,5 +57,7 @@ def reconcile_forever(pause: float = 10) -> None:
                 reconcile()
             except SatimError:
                 pass  # already in the logs
+            except Exception:  # this thread must never stop
+                logger.exception("reconcile failed")
 
     threading.Thread(target=run, name="reconcile", daemon=True).start()
