@@ -7,7 +7,7 @@ from typing import Self, TypeVar
 
 import httpx
 
-from satim._api import CERTIFICATION_URL, Api, Call, Endpoints, Language
+from satim._api import CERTIFICATION_URL, Api, Call, Endpoints, Language, is_ambiguous
 from satim.errors import SatimConnectionError
 from satim.models import Payment, RegisteredOrder
 
@@ -82,8 +82,11 @@ class SatimClient:
         Call it when the customer comes back, and later for those who never do: SATIM cancels
         a payment that nobody confirms. `payment.message` is in `language`: pass the one the
         order was registered with, or the customer sees two languages.
+
+        If the answer may only mean "already confirmed", it also calls `status()`.
         """
-        return self._send(self._api.confirm(order_id, language=language))
+        payment = self._send(self._api.confirm(order_id, language=language))
+        return self.status(order_id, language=language) if is_ambiguous(payment) else payment
 
     def status(self, order_id: str, *, language: Language | None = None) -> Payment:
         """Read an order without confirming it. It does not stop SATIM from cancelling it."""
@@ -173,7 +176,10 @@ class AsyncSatimClient:
 
     async def confirm(self, order_id: str, *, language: Language | None = None) -> Payment:
         """See `SatimClient.confirm`."""
-        return await self._send(self._api.confirm(order_id, language=language))
+        payment = await self._send(self._api.confirm(order_id, language=language))
+        if is_ambiguous(payment):
+            return await self.status(order_id, language=language)
+        return payment
 
     async def status(self, order_id: str, *, language: Language | None = None) -> Payment:
         """See `SatimClient.status`."""

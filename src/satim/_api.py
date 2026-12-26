@@ -13,7 +13,7 @@ from typing import Any, Generic, Literal, TypeVar, get_args
 from urllib.parse import urlsplit
 
 from satim.errors import SatimApiError, SatimResponseError, SatimValidationError
-from satim.models import OrderStatus, Payment, RegisteredOrder
+from satim.models import REFUSED, OrderStatus, Payment, RegisteredOrder
 from satim.money import from_centimes, to_centimes
 
 CERTIFICATION_URL = "https://test2.satim.dz/payment/rest"
@@ -246,15 +246,24 @@ def _read_payment(operation: str, order_id: str, fields: Fields) -> Payment:
         message=params.text("respCode_desc") or fields.text("actionCodeDescription"),
         approval_code=fields.text("approvalCode") or card.text("approvalCode"),
         masked_card=fields.text("pan") or card.text("pan", "maskedPan"),
-        paid_at=_moment(fields.integer("authDateTime")),
+        paid_at=_moment(fields.text("authDateTime")),
         raw=fields.raw,
     )
 
 
-def _moment(milliseconds: int | None) -> datetime | None:
-    if not milliseconds:
+def is_ambiguous(payment: Payment) -> bool:
+    """Code 2 without a refused status. For some public sources the card was refused, for others
+    the order was already confirmed. Only `status()` can tell."""
+    return payment.error_code == "2" and payment.status not in REFUSED
+
+
+def _moment(milliseconds: str | None) -> datetime | None:
+    """A date we cannot read is left out: it must not hide the result of the payment."""
+    try:
+        since_1970 = timedelta(milliseconds=int(milliseconds or 0))
+        return datetime(1970, 1, 1, tzinfo=UTC) + since_1970 if since_1970 else None
+    except (ValueError, OverflowError):
         return None
-    return datetime(1970, 1, 1, tzinfo=UTC) + timedelta(milliseconds=milliseconds)
 
 
 def _read_refund(fields: Fields) -> None:
@@ -300,9 +309,10 @@ def _check_url(name: str, url: str) -> None:
 def is_web_address(url: str) -> bool:
     try:
         parts = urlsplit(url)
+        _ = parts.port  # raises if it is not a number
     except ValueError:
         return False
-    return parts.scheme in ("http", "https") and bool(parts.netloc)
+    return parts.scheme in ("http", "https") and bool(parts.hostname)
 
 
 def _check_length(name: str, value: str, limit: int) -> None:

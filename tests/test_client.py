@@ -154,6 +154,11 @@ def test_a_setting_cannot_be_empty(name: str) -> None:
         SatimClient(**settings)
 
 
+def test_a_wrong_port_is_found_at_once() -> None:
+    with pytest.raises(SatimValidationError, match="base_url"):
+        SatimClient(username="u", password="p", terminal_id="t", base_url="http://localhost:abc")
+
+
 @pytest.mark.parametrize(
     ("path", "id_field"),
     [("/public/acknowledgeTransaction.do", "mdOrder"), ("/confirmOrder.do", "orderId")],
@@ -239,6 +244,52 @@ def test_a_contradictory_answer_is_neither_paid_nor_refused() -> None:
     payment = confirm(PAID | {"ErrorCode": "2"})
     assert not payment.is_paid
     assert not payment.is_refused
+
+
+@pytest.mark.parametrize("first", [{"ErrorCode": "2"}, {"ErrorCode": "2", "OrderStatus": 0}])
+@pytest.mark.parametrize(
+    ("second", "state"),
+    [
+        ({"errorCode": "0", "orderStatus": 2}, "is_paid"),
+        ({"errorCode": "0", "orderStatus": 0}, "is_pending"),
+        ({"errorCode": "0", "orderStatus": 6}, "is_refused"),
+        ({"errorCode": "2"}, "is_refused"),
+    ],
+)
+def test_code_2_may_mean_already_confirmed(
+    first: dict[str, Any], second: dict[str, Any], state: str
+) -> None:
+    def satim(request: httpx.Request) -> httpx.Response:
+        is_status = request.url.path.endswith("/getOrderStatusExtended.do")
+        return httpx.Response(200, json=second if is_status else first)
+
+    settings = {"username": "shop", "password": PASSWORD, "terminal_id": "E1"}
+
+    async def confirm_async() -> Payment:
+        http = httpx.AsyncClient(transport=httpx.MockTransport(satim))
+        async with http, AsyncSatimClient(**settings, http_client=http) as client:
+            return await client.confirm("abc")
+
+    http = httpx.Client(transport=httpx.MockTransport(satim))
+    for payment in (
+        SatimClient(**settings, http_client=http).confirm("abc"),
+        asyncio.run(confirm_async()),
+    ):
+        states = ("is_paid", "is_pending", "is_refused", "is_refunded")
+        assert [name for name in states if getattr(payment, name)] == [state]
+
+
+def test_a_refused_card_needs_one_call_only() -> None:
+    satim = Satim({"ErrorCode": "2", "OrderStatus": 6})
+    assert client(satim).confirm("abc").is_refused
+    assert len(satim.requests) == 1
+
+
+@pytest.mark.parametrize("date", [10**18, "26/12/2026", "", 0])
+def test_a_strange_date_does_not_hide_the_result(date: Any) -> None:
+    payment = confirm(PAID | {"authDateTime": date})
+    assert payment.is_paid
+    assert payment.paid_at is None
 
 
 def test_an_empty_message_falls_back_to_the_action_code_text() -> None:
