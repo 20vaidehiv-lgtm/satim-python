@@ -16,7 +16,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import translation
 from pypdf import PdfReader
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django.fixtures import Settings
 
 from satim.django.forms import CheckoutForm
 from satim.django.models import Payment, Refund
@@ -274,7 +274,7 @@ def test_admin_permissions(shop: list[str], fake: FakeSatim) -> None:
 # The settings
 
 
-def test_checks(settings: SettingsWrapper) -> None:
+def test_checks(settings: Settings) -> None:
     def ids() -> set[str | None]:
         return {message.id for message in run_checks(include_deployment_checks=True)}
 

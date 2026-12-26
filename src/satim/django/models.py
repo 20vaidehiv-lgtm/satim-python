@@ -314,7 +314,7 @@ class Payment(models.Model):
         checked_centimes(amount)
         if amount > self.amount_left:
             raise RefundError(f"Only {self.amount_left} DZD can still be refunded")
-        return self.refunds.create(amount=amount, user=user)
+        return self.refunds.create(amount=Decimal(amount), user_id=user.pk if user else None)
 
     def _add_refunded(self, amount: Decimal) -> list[Signal]:
         self.refunded_amount += amount

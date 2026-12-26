@@ -92,7 +92,7 @@ def test_receipt_of_a_payment() -> None:
             Receipt.of(satim.confirm(order.order_id), merchant="Shop", paid_at=NEW_YEAR)
         fake.pay(order.order_id)
         paid = Receipt.of(satim.confirm(order.order_id), merchant="Shop", paid_at=NEW_YEAR)
-        assert (paid.amount, paid.refunded, paid.paid_at) == (Decimal(1500), 0, NEW_YEAR)
+        assert (paid.amount, paid.refunded, paid.paid_at) == (Decimal(1500), Decimal(0), NEW_YEAR)
         satim.refund(order.order_id, 500)
         refunded = Receipt.of(satim.confirm(order.order_id), merchant="Shop", paid_at=NEW_YEAR)
         assert refunded.refunded == Decimal(500)

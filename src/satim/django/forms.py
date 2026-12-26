@@ -29,7 +29,8 @@ class RefundForm(forms.Form):
     amount = forms.DecimalField(max_digits=12, decimal_places=2, min_value=from_centimes(50_00))
 
     def __init__(self, *args: Any, payment: Payment, **kwargs: Any) -> None:
-        super().__init__(*args, initial={"amount": payment.amount_left}, **kwargs)
+        kwargs.setdefault("initial", {"amount": payment.amount_left})
+        super().__init__(*args, **kwargs)
         self.payment = payment
         self.fields["amount"].help_text = f"In dinars, {payment.amount_left} at most."
 

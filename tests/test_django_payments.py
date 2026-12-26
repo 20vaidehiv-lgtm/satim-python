@@ -14,7 +14,7 @@ from django.core.management import CommandError, call_command
 from django.db import connection, transaction
 from django.test import RequestFactory
 from django.utils import timezone, translation
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django.fixtures import Settings
 
 from satim import (
     OrderStatus,
@@ -67,9 +67,7 @@ def test_start_with_another_language_uses_the_default_one(shop: list[str]) -> No
         assert new_payment().language == "fr"
 
 
-def test_start_outside_a_request(
-    shop: list[str], fake: FakeSatim, settings: SettingsWrapper
-) -> None:
+def test_start_outside_a_request(shop: list[str], fake: FakeSatim, settings: Settings) -> None:
     with pytest.raises(ImproperlyConfigured, match="SITE_URL"):
         new_payment(request=None)
     settings.SATIM = {**settings.SATIM, "SITE_URL": "https://shop.test/"}
@@ -219,7 +217,7 @@ def test_cancelled_at_satim_after_being_paid(
     payment = paid_payment(fake)
     answer = dataclasses.replace(satim.confirm(payment.order_id or ""), status=OrderStatus.REVERSED)
     payment._change(lambda locked: locked._apply(answer))
-    assert (payment.state, payment.amount_left) == (State.REFUNDED, 0)
+    assert (payment.state, payment.amount_left) == (State.REFUNDED, Decimal(0))
     assert shop == ["paid", "refunded"]
 
 
@@ -231,13 +229,14 @@ def test_refunds(shop: list[str], fake: FakeSatim) -> None:
     with pytest.raises(RefundError, match=r"Only 1500.00 DZD"):
         payment.refund(1501)
     payment.refund(500)
-    assert (payment.state, payment.amount_left) == (State.PARTIALLY_REFUNDED, 1000)
+    assert (payment.state, payment.amount_left) == (State.PARTIALLY_REFUNDED, Decimal(1000))
     payment.sync()
     payment.refund()
-    assert (payment.state, payment.amount_left) == (State.REFUNDED, 0)
+    assert (payment.state, payment.amount_left) == (State.REFUNDED, Decimal(0))
     with pytest.raises(RefundError, match="nothing left"):
         payment.refund()
-    assert [(r.amount, r.state) for r in payment.refunds.all()] == [(500, "done"), (1000, "done")]
+    assert [refund.amount for refund in payment.refunds.all()] == [500, 1000]
+    assert {refund.state for refund in payment.refunds.all()} == {"done"}
     assert shop == ["paid", "refunded", "refunded"]
 
 

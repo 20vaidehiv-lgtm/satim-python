@@ -2,7 +2,7 @@ from collections.abc import Iterator
 
 import httpx
 import pytest
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django.fixtures import Settings
 
 from satim import SatimClient
 from satim.django.signals import payment_failed, payment_paid, payment_refunded
@@ -48,7 +48,7 @@ def satim(line: Line) -> SatimClient:
 
 
 @pytest.fixture
-def shop(settings: SettingsWrapper, satim: SatimClient, db: None) -> Iterator[list[str]]:
+def shop(settings: Settings, satim: SatimClient, db: None) -> Iterator[list[str]]:
     """A Django shop connected to the fake server. Returns the signals it received."""
     settings.SATIM = {**settings.SATIM, "CLIENT": lambda: satim}
     received: list[str] = []

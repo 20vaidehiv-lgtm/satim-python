@@ -3,7 +3,8 @@
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import uharfbuzz  # noqa: F401 - fpdf2 needs it for Arabic: fail here, with a clear message
+# fpdf2 needs it for Arabic: without it, fail here with a clear message
+import uharfbuzz  # type: ignore[import-untyped]  # noqa: F401
 from fpdf import FPDF, FontFace
 
 from satim._texts import TEXTS
