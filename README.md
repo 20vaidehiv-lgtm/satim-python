@@ -28,11 +28,9 @@ Open <http://127.0.0.1:8000>, buy a ticket and choose how the payment ends: acce
 
 ## Install
 
-The first release on PyPI is close. Until then, install from GitHub:
-
 ```bash
-pip install "satim-python @ git+https://github.com/aachraf94/satim-python"
-pip install "satim-python[django] @ git+https://github.com/aachraf94/satim-python"  # or fastapi, flask
+pip install satim-python
+pip install "satim-python[django]"  # or fastapi, flask
 ```
 
 ## Use it
@@ -139,7 +137,7 @@ The money goes from SATIM to the merchant. This package never holds money and ne
 - [x] Django: payment model, admin, return pages, receipt, command that re-checks unfinished payments
 - [x] Demo shop, to run on your computer
 - [x] FastAPI and Flask
-- [ ] First release on PyPI
+- [x] First release on PyPI
 - [ ] Demo shop online
 - [ ] Test with a real SATIM account: [can you help?](https://github.com/aachraf94/satim-python/blob/main/CONTRIBUTING.md)
 

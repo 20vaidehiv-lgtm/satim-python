@@ -17,7 +17,7 @@ from satim.errors import (
 )
 from satim.models import OrderStatus, Payment, RegisteredOrder
 
-__version__ = "0.0.1"
+__version__ = "0.1.0"
 
 __all__ = [
     "CERTIFICATION_URL",

@@ -28,11 +28,9 @@ Ouvrez <http://127.0.0.1:8000>, achetez un billet et choisissez la fin du paieme
 
 ## L'installer
 
-La première version sur PyPI est proche. En attendant, installez-le depuis GitHub :
-
 ```bash
-pip install "satim-python @ git+https://github.com/aachraf94/satim-python"
-pip install "satim-python[django] @ git+https://github.com/aachraf94/satim-python"  # ou fastapi, flask
+pip install satim-python
+pip install "satim-python[django]"  # ou fastapi, flask
 ```
 
 ## L'utiliser
@@ -139,7 +137,7 @@ L'argent va de SATIM au marchand. Ce paquet ne détient jamais d'argent et ne vo
 - [x] Django : modèle de paiement, administration, pages de retour, reçu, commande qui revérifie les paiements inachevés
 - [x] Boutique de démonstration, à lancer sur votre ordinateur
 - [x] FastAPI et Flask
-- [ ] Première version sur PyPI
+- [x] Première version sur PyPI
 - [ ] Boutique de démonstration en ligne
 - [ ] Essai avec un vrai compte SATIM : [pouvez-vous aider ?](CONTRIBUTING.md)
 

@@ -5,7 +5,7 @@ For Django 5.2, 6.0 and 6.1. It works on the databases that Django supports; use
 ## Install
 
 ```bash
-pip install "satim-python[django] @ git+https://github.com/aachraf94/satim-python"
+pip install "satim-python[django]"
 ```
 
 ```python
