@@ -4,8 +4,6 @@
 FROM ghcr.io/astral-sh/uv:0.13-python3.14-trixie-slim AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 WORKDIR /code
-COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --group demo --no-install-project
 COPY . .
 RUN uv sync --locked --no-dev --group demo --no-editable
 
