@@ -18,6 +18,7 @@ htmlcov/
 .env.*
 !.env.example
 *.sqlite3
+*.sqlite3-*
 
 # Editors and systems
 .idea/

@@ -1,0 +1,10 @@
+# Only what the image needs, so no local file or secret can slip in.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src
+!demo
+**/__pycache__
+**/*.sqlite3*

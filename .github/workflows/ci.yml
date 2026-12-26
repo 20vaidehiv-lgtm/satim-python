@@ -66,3 +66,18 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked
       - run: uv run pytest tests/test_django_payments.py tests/test_django_pages.py
+
+  # Buys tickets in the demo shop, inside its Docker image
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: docker build -f demo/Dockerfile -t satim-demo .
+      - run: docker run --rm satim-demo python manage.py makemigrations --check
+      - run: docker run --detach --name demo -p 8000:8000 -e CAPTCHA_TEST_MODE=1 satim-demo
+      - run: curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/
+      - run: uv run --no-project --with httpx python demo/visit.py
+      - if: failure()
+        run: docker logs demo

@@ -1,0 +1,48 @@
+# Demo shop
+
+A small cinema, **Ciné Jasmin**, that sells tickets with the package. The fake SATIM server runs inside the shop, so you need no account and no money moves.
+
+From the root of the repository, with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv run --no-dev --group demo python demo/manage.py demo
+```
+
+or with Docker:
+
+```bash
+docker build -f demo/Dockerfile -t satim-demo .
+docker run -p 8000:8000 satim-demo
+```
+
+Then open <http://127.0.0.1:8000>.
+
+## What to try
+
+1. Buy a ticket and choose **Pay**: receipt, PDF, ticket.
+2. Buy another one and choose **Refuse**, with a reason.
+3. Choose **Pay, then close the page**, and open the payment in the admin: the shop finds it alone in ten seconds.
+4. Open the [admin](http://127.0.0.1:8000/admin/) with `demo` / `demo` and refund a payment: the ticket is cancelled.
+5. Do it again in Arabic.
+
+## Where to look
+
+| File | What it shows |
+|---|---|
+| [`shop/views.py`](shop/views.py) | Start a payment |
+| [`shop/receivers.py`](shop/receivers.py) | Deliver once, cancel after a refund |
+| [`shop/forms.py`](shop/forms.py) | The checkout form with a captcha |
+| [`shop/templates/satim/base.html`](shop/templates/satim/base.html) | The pages of the package in the design of the shop |
+| [`shop/bank.py`](shop/bank.py) | The fake server in the same process: **only for a demo** |
+
+## Put it online
+
+Any host that runs a Docker image will do, with one instance only: the fake bank keeps its orders in memory. Everything is erased at each restart.
+
+| Variable | |
+|---|---|
+| `DEMO_URL` | The public address, such as `https://demo.example.com` |
+| `SECRET_KEY` | Optional: a new one is made at each start |
+| `PORT` | `8000` by default |
+
+`python demo/visit.py URL` plays a whole visit against a demo started with `CAPTCHA_TEST_MODE=1`. Never use that variable online.

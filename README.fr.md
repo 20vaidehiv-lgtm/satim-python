@@ -18,6 +18,12 @@ uv run python examples/quickstart.py     # second terminal : un paiement du déb
 
 Ouvrez l'adresse affichée et choisissez la fin du paiement : accepté, refusé, abandonné, ou payé par un client qui ne revient jamais.
 
+Ou lancez toute une [boutique de démonstration](demo/README.md), avec reçus, remboursements et administration, sur <http://127.0.0.1:8000> :
+
+```bash
+uv run --no-dev --group demo python demo/manage.py demo
+```
+
 ## L'utiliser
 
 ```python
@@ -107,7 +113,7 @@ L'argent va de SATIM au marchand. Ce paquet ne détient jamais d'argent et ne vo
 - [x] Client de base, synchrone et asynchrone
 - [x] Faux serveur SATIM
 - [x] Django : modèle de paiement, administration, pages de retour, reçu, commande qui revérifie les paiements inachevés
-- [ ] Boutique de démonstration
+- [x] [Boutique de démonstration](demo/README.md), à lancer sur votre ordinateur
 - [ ] FastAPI et Flask
 - [ ] Première version sur PyPI
 

@@ -1,0 +1,2 @@
+{% extends "satim/result.html" %}
+{% block content %}{{ block.super }}{% if receipt %}<p class="note">{{ t.no_email }}</p>{% endif %}{% endblock %}

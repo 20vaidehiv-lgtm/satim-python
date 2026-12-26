@@ -1,0 +1,34 @@
+{% extends "shop/base.html" %}
+{% load shop %}
+{% block title %}{{ t.order }} · Ciné Jasmin{% endblock %}
+{% block extra_head %}{% if order.state == "waiting" %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block content %}
+{% with screening=order.screening %}
+{% if order.state == "waiting" %}
+  <h1>{{ t.waiting }}</h1>
+  <p class="intro">{{ t.waiting_text }}</p>
+  {% if payment.form_url %}<p><a class="buy" href="{{ payment.form_url }}">{{ t.go_pay }}</a></p>{% endif %}
+{% elif order.state == "refused" %}
+  <h1>{{ t.refused }}</h1>
+  {% if payment.message %}<p class="intro">{{ payment.message }}</p>{% endif %}
+  <p><a class="buy" href="{% url "buy" order.screening_slug %}?seats={{ order.seats }}">{{ t.again }}</a></p>
+{% else %}
+  <h1>{% if order.state == "cancelled" %}{{ t.cancelled }}{% else %}{{ t.paid }}{% endif %}</h1>
+  <div class="ticket{% if order.state == "cancelled" %} is-cancelled{% endif %}">
+    <div class="stub"><strong>{{ screening.date|date:"j" }}</strong><span>{{ screening.date|date:"F" }}</span><span><bdi>{{ screening.time }}</bdi></span></div>
+    <div class="film">
+      <h2>{{ screening.titles|in_language:lang }}</h2>
+      <p>{{ t.seats }}: {{ order.seats }}</p>
+      {% if payment.state == "partially_refunded" %}<p>{{ t.part_refunded }}: <bdi>{{ payment.refunded_amount|dinars:lang }}</bdi></p>{% endif %}
+    </div>
+    <div class="price"><strong class="code"><bdi>{{ order.ticket_code }}</bdi></strong><a href="{{ payment.get_absolute_url }}">{{ t.receipt }}</a></div>
+  </div>
+{% endif %}
+{% endwith %}
+<aside>
+  <h2>{{ t.staff_title }}</h2>
+  <p>{{ t.staff }}</p>
+  {% if payment %}<p><a href="{% url "admin:satim_payment_manage" payment.pk %}">{{ t.staff_link }}</a></p>{% endif %}
+</aside>
+<p><a href="{% url "home" %}">{{ t.home }}</a></p>
+{% endblock %}

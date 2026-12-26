@@ -50,6 +50,16 @@ dev = [
     "ruff>=0.17",
     "satim-python[django]",
 ]
+demo = [
+    "django>=6.1",
+    "django-simple-captcha>=0.6.2",
+    "gunicorn>=23",
+    "satim-python[django]",
+    "whitenoise>=6.8",
+]
+
+[tool.uv.dependency-groups]
+demo = { requires-python = ">=3.12" }
 
 [tool.uv.sources]
 satim-python = { workspace = true }
@@ -71,6 +81,7 @@ filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 100
+src = ["src", "demo"]
 extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
@@ -78,6 +89,7 @@ select = ["E", "F", "I", "UP", "B", "S", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+"demo/**" = ["S106"]  # the public password of the demo
 
 [tool.mypy]
 strict = true

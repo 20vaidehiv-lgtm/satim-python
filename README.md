@@ -18,6 +18,12 @@ uv run python examples/quickstart.py     # second terminal: a payment from start
 
 Open the address it prints and choose how the payment ends: accepted, refused, abandoned, or paid by a customer who never comes back.
 
+Or start a whole [demo shop](demo/README.md), with receipts, refunds and an admin, on <http://127.0.0.1:8000>:
+
+```bash
+uv run --no-dev --group demo python demo/manage.py demo
+```
+
 ## Use it
 
 ```python
@@ -107,7 +113,7 @@ The money goes from SATIM to the merchant. This package never holds money and ne
 - [x] Core client, sync and async
 - [x] Fake SATIM server
 - [x] Django: payment model, admin, return pages, receipt, command that re-checks unfinished payments
-- [ ] Demo shop
+- [x] [Demo shop](demo/README.md), to run on your computer
 - [ ] FastAPI and Flask
 - [ ] First release on PyPI
 
