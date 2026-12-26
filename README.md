@@ -2,7 +2,7 @@
 
 Accept **CIB** and **Edahabia** card payments in any Python app through SATIM, the Algerian payment gateway. It works with **Django**, **FastAPI** and **Flask**, and has a **fake SATIM server** to try everything without an account.
 
-[Version française](https://github.com/aachraf94/satim-python/blob/main/README.fr.md)
+**[Try the demo shop](https://satim-demo.onrender.com)** (no account, no card, no money; the first visit can take a minute) · [Version française](https://github.com/aachraf94/satim-python/blob/main/README.fr.md)
 
 ![The demo shop: buy a ticket, choose the bank's answer, get the receipt, refund it in the admin](https://raw.githubusercontent.com/aachraf94/satim-python/main/docs/images/demo.gif)
 
@@ -138,7 +138,7 @@ The money goes from SATIM to the merchant. This package never holds money and ne
 - [x] Demo shop, to run on your computer
 - [x] FastAPI and Flask
 - [x] First release on PyPI
-- [ ] Demo shop online
+- [x] [Demo shop online](https://satim-demo.onrender.com)
 - [ ] Test with a real SATIM account: [can you help?](https://github.com/aachraf94/satim-python/blob/main/CONTRIBUTING.md)
 
 ## Documentation
