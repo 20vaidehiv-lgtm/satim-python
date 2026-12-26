@@ -43,5 +43,6 @@ First release. Alpha: tested on the fake server only, never on the real gateway.
 - `examples/quickstart.py`: a payment from start to end without a SATIM account.
 - Project setup: packaging, tests, linting and continuous integration.
 
-[Unreleased]: https://github.com/aachraf94/satim-python/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/aachraf94/satim-python/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/aachraf94/satim-python/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/aachraf94/satim-python/releases/tag/v0.1.0
