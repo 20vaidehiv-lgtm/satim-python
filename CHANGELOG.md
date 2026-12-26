@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
+Fixes from a full review of the code. Still alpha, tested on the fake server only.
+
 ### Fixed
 
 - A paid order is no longer read as refused when SATIM answers with error code 2 for "already confirmed": `confirm()` then reads the status of the order too.
