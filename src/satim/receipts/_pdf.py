@@ -25,6 +25,8 @@ def render(receipt: "Receipt") -> bytes:
     pdf.set_lang(receipt.language)
     pdf.add_font("Tajawal", "", _FONTS / "Tajawal-Regular.ttf")
     pdf.add_font("Tajawal", "B", _FONTS / "Tajawal-Bold.ttf")
+    pdf.add_font("SatimTamazight", "", _FONTS / "SatimTamazight-Regular.ttf")
+    pdf.set_fallback_fonts(["SatimTamazight"])
     pdf.set_text_shaping(True)
     pdf.add_page()
 
