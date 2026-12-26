@@ -1,0 +1,14 @@
+{% extends "shop/base.html" %}
+{% load satim shop static %}
+{% block title %}{{ screening.titles|in_language:lang }} · Ciné Jasmin{% endblock %}
+{% block content %}
+<section class="checkout">
+  <h1>{{ screening.titles|in_language:lang }}</h1>
+  <p>{{ screening.date|date:"j F Y" }}, <bdi>{{ screening.time }}</bdi> · <bdi>{{ screening.price|dinars:lang }}</bdi> {{ t.seat }}</p>
+  <div data-price="{{ screening.price }}" data-language="{{ lang }}">
+    {% url "terms" as terms_url %}
+    {% satim_checkout form total terms_url %}
+  </div>
+</section>
+<script src="{% static "shop/total.js" %}" defer></script>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "shop/base.html" %}
+{% block title %}{{ t.terms }} · Ciné Jasmin{% endblock %}
+{% block content %}
+<h1>{{ t.terms }}</h1>
+<p class="intro">{{ t.terms_text }}</p>
+<p><a href="{% url "home" %}">{{ t.home }}</a></p>
+{% endblock %}

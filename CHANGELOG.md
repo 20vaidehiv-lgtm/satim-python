@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Demo shop in `demo/`: a small Django cinema in Arabic, French and English, running on the fake server, with a Docker image.
 - Django app (`satim.django`, extra `django`): payment and refund models, signals sent once, result page, checkout tag, admin with refunds, and the `satim_reconcile` command. For Django 5.2 to 6.1.
 - Payment receipt (`satim.receipts`, extra `pdf`) in Arabic, French and English, with a PDF.
 - `Payment.paid_at`: when the customer paid, if SATIM gives it.

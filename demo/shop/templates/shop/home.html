@@ -1,0 +1,19 @@
+{% extends "shop/base.html" %}
+{% load shop %}
+{% block content %}
+<h1>{{ t.tagline }}</h1>
+<p class="intro">{{ t.intro }}</p>
+<ul class="tickets">
+  {% for screening in screenings %}
+  <li class="ticket">
+    <div class="stub"><strong>{{ screening.date|date:"j" }}</strong><span>{{ screening.date|date:"F" }}</span><span><bdi>{{ screening.time }}</bdi></span></div>
+    <div class="film">
+      <h2>{{ screening.titles|in_language:lang }}</h2>
+      <p>{{ screening.notes|in_language:lang }}</p>
+    </div>
+    <div class="price"><strong><bdi>{{ screening.price|dinars:lang }}</bdi></strong><span>{{ t.seat }}</span>
+      <a class="buy" href="{% url "buy" screening.slug %}" aria-label="{{ t.buy }}: {{ screening.titles|in_language:lang }}">{{ t.buy }}</a></div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
