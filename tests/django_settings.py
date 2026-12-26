@@ -4,10 +4,12 @@ import os
 
 SECRET_KEY = "tests"
 USE_TZ = True
+LANGUAGE_CODE = "fr"
 ROOT_URLCONF = "tests.django_urls"
 STATIC_URL = "static/"
 ALLOWED_HOSTS = ["testserver"]
 DEFAULT_FROM_EMAIL = "shop@example.com"
+MAILERS = {"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}}  # 6.1
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

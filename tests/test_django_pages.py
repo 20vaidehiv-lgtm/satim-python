@@ -240,7 +240,7 @@ def test_admin_refund(shop: list[str], fake: FakeSatim) -> None:
     assert payment.refunded_amount == Decimal(500)
     refund = payment.refunds.get()
     assert refund.user == User.objects.get()
-    assert "Refunded 500.00 DZD" in LogEntry.objects.get().change_message
+    assert "Refunded 500 DZD" in LogEntry.objects.get().change_message
 
 
 def test_admin_settles_an_unclear_refund(shop: list[str], fake: FakeSatim, line: Line) -> None:
