@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Guides for Django, FastAPI and Flask, and the fake server; `CONTRIBUTING.md`.
 - Ready-made routes for FastAPI (`satim.fastapi`, extra `fastapi`) and Flask (`satim.flask`, extra `flask`): return page, receipt and PDF.
 - Demo shop in `demo/`: a small Django cinema in Arabic, French and English, running on the fake server, with a Docker image.
 - Django app (`satim.django`, extra `django`): payment and refund models, signals sent once, result page, checkout tag, admin with refunds, and the `satim_reconcile` command. For Django 5.2 to 6.1.

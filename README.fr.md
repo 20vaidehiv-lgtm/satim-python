@@ -1,30 +1,34 @@
 # satim-python
 
-Accepter les paiements par carte **CIB** et **Edahabia** dans n'importe quelle application Python avec SATIM, la passerelle de paiement algérienne.
+Accepter les paiements par carte **CIB** et **Edahabia** dans n'importe quelle application Python avec SATIM, la passerelle de paiement algérienne. Il fonctionne avec **Django**, **FastAPI** et **Flask**, et contient un **faux serveur SATIM** pour tout essayer sans compte.
 
 [English version](README.md)
 
+![La boutique de démonstration : acheter un billet, choisir la réponse de la banque, recevoir le reçu, rembourser dans l'administration](docs/images/demo.gif)
+
 > **Version alpha, testée uniquement sur un simulateur.** Nous n'avons pas de compte SATIM : le code suit la documentation publique et n'a jamais parlé à la vraie passerelle. Il n'est pas encore sur PyPI.
 
-## L'essayer en deux minutes
+- **Un petit cœur :** enregistrer, confirmer, lire et rembourser, en synchrone et asynchrone, entièrement typé, une seule dépendance.
+- **Conçu pour ne perdre aucune commande et n'en livrer aucune deux fois :** le résultat vient toujours de SATIM, jamais de la page de retour, et les clients qui ferment la page sont retrouvés.
+- **Ce que SATIM demande sur vos pages :** reçu à imprimer, télécharger ou envoyer, messages de refus, numéro vert, en arabe, français et anglais.
+- **Des remboursements dans l'administration Django**, avec un verrou contre les doubles remboursements.
+- **Un faux serveur SATIM** pour vos tests, utilisable depuis n'importe quel langage.
+
+## L'essayer en une minute
 
 Il faut [uv](https://docs.astral.sh/uv/), mais pas de compte SATIM.
 
 ```bash
-uv sync
-uv run python -m satim.fake              # premier terminal : le faux serveur SATIM
-uv run python examples/quickstart.py     # second terminal : un paiement du début à la fin
-```
-
-Ouvrez l'adresse affichée et choisissez la fin du paiement : accepté, refusé, abandonné, ou payé par un client qui ne revient jamais.
-
-Ou lancez toute une [boutique de démonstration](demo/README.md), avec reçus, remboursements et administration, sur <http://127.0.0.1:8000> :
-
-```bash
+git clone https://github.com/aachraf94/satim-python
+cd satim-python
 uv run --no-dev --group demo python demo/manage.py demo
 ```
 
+Ouvrez <http://127.0.0.1:8000>, achetez un billet et choisissez la fin du paiement : accepté, refusé, abandonné, ou payé par un client qui ne revient jamais. La suite est sur la [page de la démonstration](demo/README.md) (en anglais).
+
 ## L'utiliser
+
+Lancez le faux serveur avec `uv run python -m satim.fake`, puis :
 
 ```python
 from satim import SatimClient
@@ -60,22 +64,6 @@ Une carte refusée est un résultat normal : `payment.is_refused`, avec le texte
 | `SatimConnectionError` | Pas de réponse. L'appel a pu aboutir quand même : vérifiez le paiement avant de refaire un remboursement. |
 | `SatimResponseError` | Une réponse illisible. Même conseil. |
 
-## Tester votre application
-
-Le faux serveur fonctionne aussi dans vos tests, sur un port libre :
-
-```python
-from satim import SatimClient
-from satim.fake import FakeSatim
-
-
-def test_payment():
-    with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
-        order = satim.register(order_number="A1", amount=1500, return_url="https://shop.dz/return")
-        fake.pay(order.order_id)  # ou fake.refuse(...), ou fake.expire(...)
-        assert satim.confirm(order.order_id).is_paid
-```
-
 ## Django
 
 ```python
@@ -105,6 +93,24 @@ app.include_router(satim_router(satim, merchant="My shop", on_result=on_result),
 
 Ces routes reçoivent le client, demandent le résultat à SATIM, appellent votre fonction `on_result(payment)` et affichent le reçu avec son PDF. Voir le [guide](docs/fastapi-and-flask.md) (en anglais) et les [exemples](examples).
 
+## Tester votre application
+
+Le faux serveur fonctionne aussi dans vos tests, sur un port libre :
+
+```python
+from satim import SatimClient
+from satim.fake import FakeSatim
+
+
+def test_payment():
+    with FakeSatim() as fake, SatimClient(**fake.settings) as satim:
+        order = satim.register(order_number="A1", amount=1500, return_url="https://shop.dz/return")
+        fake.pay(order.order_id)  # ou fake.refuse(...), ou fake.expire(...)
+        assert satim.confirm(order.order_id).is_paid
+```
+
+La suite est dans le [guide du faux serveur](docs/fake-server.md) (en anglais).
+
 ## Avec un vrai compte
 
 Utilisez vos identifiants et, comme `base_url`, `CERTIFICATION_URL` (par défaut), `STAGING_URL` ou `PRODUCTION_URL`. Les sources publiques ne sont pas d'accord sur certaines adresses : comparez-les avec le guide fourni par SATIM. Tout est modifiable :
@@ -119,13 +125,24 @@ L'argent va de SATIM au marchand. Ce paquet ne détient jamais d'argent et ne vo
 
 ## Feuille de route
 
-- [x] Mise en place du projet
 - [x] Client de base, synchrone et asynchrone
 - [x] Faux serveur SATIM
 - [x] Django : modèle de paiement, administration, pages de retour, reçu, commande qui revérifie les paiements inachevés
-- [x] [Boutique de démonstration](demo/README.md), à lancer sur votre ordinateur
+- [x] Boutique de démonstration, à lancer sur votre ordinateur
 - [x] FastAPI et Flask
 - [ ] Première version sur PyPI
+- [ ] Boutique de démonstration en ligne
+- [ ] Essai avec un vrai compte SATIM : [pouvez-vous aider ?](CONTRIBUTING.md)
+
+## Documentation
+
+En anglais :
+
+- [Django](docs/django.md)
+- [FastAPI et Flask](docs/fastapi-and-flask.md)
+- [Le faux serveur SATIM](docs/fake-server.md)
+- [Ce que nous savons de l'API SATIM](docs/satim-api.md), et ce qui reste incertain
+- [Contribuer](CONTRIBUTING.md) et [journal des versions](CHANGELOG.md)
 
 ## Avertissement
 
@@ -133,4 +150,4 @@ Projet indépendant, sans lien avec SATIM ni le GIE Monétique, ni approuvé ou 
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). La police du reçu PDF, [Tajawal](src/satim/receipts/fonts/OFL.txt), a sa propre licence libre.

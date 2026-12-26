@@ -40,6 +40,8 @@ python manage.py check
 
 Without a SATIM account, run `python -m satim.fake` in another terminal and use the settings it prints.
 
+![The receipt in Arabic, on a phone](images/receipt-ar.png)
+
 ## Start a payment
 
 ```python
