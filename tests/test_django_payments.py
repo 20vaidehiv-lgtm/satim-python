@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import CommandError, call_command
-from django.db import connection, transaction
+from django.db import InterfaceError, connection, transaction
 from django.test import Client, RequestFactory
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -83,6 +83,33 @@ def test_start_with_a_wrong_amount_saves_nothing(shop: list[str], amount: Any) -
     with pytest.raises(SatimValidationError):
         new_payment(amount=amount)
     assert not Payment.objects.exists()
+
+
+def test_start_checks_everything_before_it_saves(shop: list[str]) -> None:
+    with pytest.raises(SatimValidationError, match="description"):
+        new_payment(description="x" * 513)
+    with pytest.raises(SatimValidationError, match="reference"):
+        new_payment(reference="x" * 101)
+    with pytest.raises(ImproperlyConfigured):
+        new_payment(request=None)
+    assert not Payment.objects.exists()
+    assert new_payment(amount=Decimal("806.5000")).amount == Decimal("806.50")
+
+
+def test_long_texts_from_satim_do_not_block_a_payment(
+    shop: list[str], fake: FakeSatim, satim: SatimClient
+) -> None:
+    payment = new_payment()
+    fake.pay(payment.order_id or "")
+    answer = dataclasses.replace(
+        satim.confirm(payment.order_id or ""),
+        response_code="1" * 99,
+        approval_code="2" * 99,
+        masked_card="3" * 99,
+    )
+    payment._change(lambda locked: locked._apply(answer))
+    assert payment.state == State.PAID
+    assert payment.approval_code == "2" * 20
 
 
 def test_start_when_satim_does_not_answer(shop: list[str], line: Line) -> None:
@@ -195,6 +222,9 @@ def test_an_answer_that_does_not_match_is_never_paid(
     payment.sync()
     assert payment.state == State.PENDING
     assert problem in payment.problem
+    assert shop == []
+    make_late(payment)  # the money was taken: never say "refused, try again"
+    assert reconcile() == {"pending": 1}
     assert shop == []
 
 
@@ -315,6 +345,24 @@ def test_refunded_before_the_shop_knew(
 
 
 @pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("deposited", [None, Decimal(1500)])
+def test_refunded_at_satim_without_saying_how_much(
+    shop: list[str], fake: FakeSatim, satim: SatimClient, deposited: Decimal | None
+) -> None:
+    known, unknown = paid_payment(fake), new_payment()
+    fake.pay(unknown.order_id or "")
+    for payment, state in ((known, State.PAID), (unknown, State.PENDING)):
+        answer = dataclasses.replace(
+            satim.confirm(payment.order_id or ""),
+            status=OrderStatus.REFUNDED,
+            deposited_amount=deposited,
+        )
+        payment._change(lambda locked, answer=answer: locked._apply(answer))  # type: ignore[misc]
+        assert payment.state == state
+        assert "does not say how much" in payment.problem
+    assert shop == ["paid"]
+
+
 def test_a_refund_refuses_to_run_in_a_transaction(shop: list[str], fake: FakeSatim) -> None:
     payment = paid_payment(fake)
     with pytest.raises(RuntimeError, match="durable"), transaction.atomic():
@@ -402,6 +450,40 @@ def test_reconcile_command(shop: list[str], fake: FakeSatim) -> None:
     assert run() == "1 paid, 1 pending"
     with pytest.raises(CommandError, match="at least 1 second"):
         run("--every", "0")
+
+
+@pytest.mark.django_db(transaction=True)  # outside a transaction, as in real life
+def test_reconcile_goes_on_after_a_cut(
+    shop: list[str], fake: FakeSatim, line: Line, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake.pay(new_payment().order_id or "")
+    new_payment()
+    new_payment()
+    pauses: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        pauses.append(seconds)
+        if len(pauses) == 1:  # after the cut of SATIM, the one of the database
+            line.is_cut = False
+            monkeypatch.setattr(Payment.objects, "filter", broken_database)
+        elif len(pauses) == 2:
+            monkeypatch.undo()
+            monkeypatch.setattr("time.sleep", sleep)
+        else:
+            raise KeyboardInterrupt
+
+    def broken_database(*args: object, **kwargs: object) -> None:
+        raise InterfaceError("connection already closed")
+
+    monkeypatch.setattr("time.sleep", sleep)
+    line.is_cut = True
+    out, err = StringIO(), StringIO()
+    with pytest.raises(KeyboardInterrupt):
+        call_command("satim_reconcile", "--every", "60", stdout=out, stderr=err)
+    assert pauses == [60, 60, 60]
+    assert "SATIM does not answer" in err.getvalue()
+    assert "The database does not answer" in err.getvalue()
+    assert out.getvalue().strip() == "1 paid, 2 pending"
 
 
 def test_reconcile_stops_when_satim_is_down(shop: list[str], line: Line) -> None:

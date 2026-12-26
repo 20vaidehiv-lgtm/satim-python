@@ -3,6 +3,8 @@ from argparse import ArgumentParser
 from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import Error as DatabaseProblem
+from django.db import close_old_connections
 
 from satim.django.models import reconcile
 from satim.errors import SatimError
@@ -30,9 +32,14 @@ class Command(BaseCommand):
                 if pause is None:
                     raise CommandError(f"SATIM does not answer: {error}") from error
                 self.stderr.write(f"SATIM does not answer: {error}")
+            except DatabaseProblem as error:
+                if pause is None:
+                    raise
+                self.stderr.write(f"The database does not answer: {error}")
             else:
                 summary = ", ".join(f"{count} {state}" for state, count in sorted(counts.items()))
                 self.stdout.write(summary or "Nothing to check")
             if pause is None:
                 return
             time.sleep(pause)
+            close_old_connections()  # the database may have restarted in the meantime

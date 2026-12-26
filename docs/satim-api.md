@@ -32,14 +32,14 @@ Public packages do not agree on these points, so they must stay configurable.
 | Read a status | `/getOrderStatus.do` (satim-php) | `/getOrderStatusExtended.do` (laravel-satim) |
 | Production host | `cib.satim.dz` (satim-php, laravel-satim, onegate-dz) | `satim.dz` (satim-ts) |
 | Test host | `test2.satim.dz` (satim-ts, laravel-satim, onegate-dz) | `test.satim.dz` (satim-php) |
-
-According to satim-ts, `test2` is for merchants going through certification and `test` is for merchants who are already certified.
-
 | `fundingTypeIndicator` (bill payment) | inside `jsonParams` (laravel-satim) | a field of its own (satim-ts 1.1) |
 | Amount with centimes | accepted: `80650` (satim-ts) | multiple of 100 only (satim-payment-module) |
 | Status of a refused card | `6`, declined (satim-ts) | `3` (satim-php and satim-ts's certification page) |
+| Error code `2` of a confirmation | the card was refused (satim-ts) | the order was already confirmed ([Satim-Payment-Gateway-Integration](https://github.com/zakblacki/Satim-Payment-Gateway-Integration)) |
 
-By default this package uses variant B for the first two rows, `cib.satim.dz` and `test2.satim.dz`.
+According to satim-ts, `test2` is for merchants going through certification and `test` is for merchants who are already certified.
+
+By default this package uses variant B for the first two rows, `cib.satim.dz` and `test2.satim.dz`. When error code `2` comes without a refused status, `confirm()` also reads the status of the order to know which one it is.
 
 ## What the fake server assumes
 

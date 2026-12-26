@@ -33,7 +33,7 @@ urlpatterns = [
 
 ```bash
 python manage.py migrate
-python manage.py check
+python manage.py check  # and once online: python manage.py check --deploy
 ```
 
 Without a SATIM account, run `python -m satim.fake` in another terminal and use the settings it prints.
@@ -107,6 +107,8 @@ def deliver(payment, **kwargs):
 - **Your database work is saved with the payment or not at all.** If your code raises, the payment stays unfinished and is tried again.
 - **For e-mails, tasks and other services**, use `transaction.on_commit()`: they cannot be undone.
 - A payment can be paid after `payment_failed`, if SATIM says so later. `payment_paid` has the last word.
+- **The same order can be paid twice**, by a customer with two tabs open. If your order is already paid when `payment_paid` arrives, give this second payment back with `payment.refund()`, outside the receiver.
+- If your receiver fails, the customer reads that the payment is being checked. The error is in the `satim` log and the page has the status 500.
 
 Connect the receivers in the `ready()` method of your app, [as usual](https://docs.djangoproject.com/en/stable/topics/signals/#connecting-receiver-functions).
 
@@ -118,7 +120,9 @@ Some customers pay and close the page. SATIM does not call your shop, and it can
 python manage.py satim_reconcile --every 60
 ```
 
-Or without `--every`, from cron. A payment that stays unpaid for `EXPIRE_AFTER` seconds is marked as expired.
+Or without `--every`, from cron. A payment that stays unpaid for `EXPIRE_AFTER` seconds is marked as expired, and this command does not look at it again. Keep this delay longer than the time SATIM gives the customer to pay.
+
+If SATIM took the money but its answer does not match your payment, such as another amount, the payment stays unfinished with a **problem**. The admin has a filter for them: look at each one.
 
 ## Refund
 

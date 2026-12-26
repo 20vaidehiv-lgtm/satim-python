@@ -5,7 +5,7 @@ SATIM gives test accounts to merchants only. This server answers like the public
 ## From the command line
 
 ```bash
-uv run python -m satim.fake
+python -m satim.fake
 ```
 
 It prints its address and the credentials to use. **Your shop can be in any language:** it is a normal HTTP server with SATIM's four calls.

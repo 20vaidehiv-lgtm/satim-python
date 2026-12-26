@@ -8,7 +8,7 @@ from typing import cast
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.dispatch import Signal
@@ -19,7 +19,7 @@ from django.utils import timezone
 from satim._api import MIN_CENTIMES, Language, checked_centimes
 from satim.django import conf
 from satim.django.signals import payment_failed, payment_paid, payment_refunded
-from satim.errors import SatimApiError, SatimError
+from satim.errors import SatimApiError, SatimError, SatimValidationError
 from satim.models import OrderStatus
 from satim.models import Payment as Answer
 from satim.money import from_centimes
@@ -57,19 +57,24 @@ class PaymentManager(models.Manager["Payment"]):
         `amount` is in dinars. `reference` is your own order: a customer who tries again gets a
         new payment with the same reference. `next_url` is the "back to the shop" link.
         """
-        checked_centimes(amount)
-        payment = self.create(
-            amount=Decimal(amount),
+        payment = self.model(
+            amount=from_centimes(int(checked_centimes(amount))),
             reference=reference,
             description=description,
             language=language or conf.current_language(),
             next_url=next_url,
         )
+        return_url = payment.return_url(request)
+        try:
+            payment.clean_fields()
+        except ValidationError as error:
+            raise SatimValidationError(f"This payment cannot be saved: {error}") from error
+        payment.save()
         try:
             order = conf.get_client().register(
                 order_number=payment.order_number,
                 amount=amount,
-                return_url=payment.return_url(request),
+                return_url=return_url,
                 description=description or None,
                 language=payment.satim_language,
             )
@@ -224,13 +229,16 @@ class Payment(models.Model):
 
     def _apply(self, answer: Answer) -> list[Signal]:
         self.checked_at = timezone.now()
-        self.problem = self._problem_in(answer)
+        old_problem, self.problem = self.problem, self._problem_in(answer)
         if self.problem:
-            logger.error("payment %s: %s", self.order_number, self.problem)
-            return self._expire() if self.is_late else []
+            if self.problem != old_problem:
+                logger.error("payment %s: %s", self.order_number, self.problem)
+            # If the money was taken, never tell the customer to pay again: a person has to look.
+            money_was_taken = answer.status in (OrderStatus.PAID, OrderStatus.REFUNDED)
+            return self._expire() if self.is_late and not money_was_taken else []
         if not self.was_paid:
             self.message = answer.message or ""
-            self.response_code = answer.response_code or ""
+            self._save_text("response_code", answer.response_code)
         if answer.is_paid:
             return self._pay(answer)
         if answer.is_refunded:
@@ -248,6 +256,8 @@ class Payment(models.Model):
         if answer.is_paid or answer.is_refunded:
             if answer.amount != self.amount:
                 return f"SATIM has another amount: {answer.amount} DZD"
+            if answer.is_refunded and self.refunded_amount == 0 and _amount_kept(answer) is None:
+                return "SATIM refunded this payment but does not say how much"
         elif answer.is_refused:
             if self.was_paid and answer.status is not OrderStatus.REVERSED:
                 return "This payment is paid here, but refused at SATIM"
@@ -262,9 +272,14 @@ class Payment(models.Model):
             return []
         self.state = Payment.State.PAID
         self.paid_at = answer.paid_at or timezone.now()
-        self.approval_code = answer.approval_code or ""
-        self.masked_card = answer.masked_card or ""
+        self._save_text("approval_code", answer.approval_code)
+        self._save_text("masked_card", answer.masked_card)
         return [payment_paid]
+
+    def _save_text(self, name: str, text: str | None) -> None:
+        """Cut to the size of the field: a long text must not stop us from saving "paid"."""
+        size = getattr(self._meta.get_field(name), "max_length", None)
+        setattr(self, name, (text or "")[:size])
 
     def _fail(self, *, expired: bool) -> list[Signal]:
         if self.state not in (Payment.State.CREATED, Payment.State.PENDING):
@@ -339,17 +354,22 @@ class Payment(models.Model):
         return self._add_refunded(amount)
 
     def _apply_refund(self, answer: Answer) -> list[Signal]:
-        left = answer.deposited_amount
+        left = _amount_kept(answer)
         if left is None:
-            if self.refunded_amount == 0:
-                self.problem = "SATIM refunded this payment but does not say how much"
-            return self._expire() if self.is_late else []
+            return []
         # Refunded in part before we ever saw it: the customer paid, so deliver.
         # Refunded in full: the shop must not deliver, so it never hears "paid".
         signals = self._pay(answer)
         if left == 0:
             signals = []
         return signals + self._refund_by_satim(self.amount - left - self.refunded_amount)
+
+
+def _amount_kept(answer: Answer) -> Decimal | None:
+    """What the shop keeps after a refund. `None` if SATIM does not say it, or if it says
+    "refunded" with the full amount still there."""
+    kept = answer.deposited_amount
+    return None if kept is None or answer.amount is None or kept >= answer.amount else kept
 
 
 class Refund(models.Model):
@@ -420,7 +440,9 @@ def reconcile() -> dict[str, int]:
         unfinished.order_by(F("checked_at").asc(nulls_first=True)).values_list("pk", flat=True)
     )
     for key in keys:
-        payment = Payment.objects.get(pk=key)
+        payment = Payment.objects.filter(pk=key).first()
+        if payment is None:  # deleted in the meantime
+            continue
         try:
             payment.sync()
             result = str(payment.state)
@@ -432,7 +454,7 @@ def reconcile() -> dict[str, int]:
             if failures == 3:
                 raise
         except Exception:
-            # The shop's own receiver failed. The payment stays pending, the others go on.
+            # Usually the shop's own receiver. The payment stays pending, the others go on.
             logger.exception("payment %s: a signal receiver failed", payment.order_number)
             result = "error"
         counts[result] = counts.get(result, 0) + 1

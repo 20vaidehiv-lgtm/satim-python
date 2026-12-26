@@ -80,6 +80,11 @@ def test_without_the_pdf_extra_the_error_says_what_to_install(
         receipt().pdf()
 
 
+def test_an_unknown_date_is_left_out() -> None:
+    assert len(receipt(paid_at=None).rows) == len(receipt().rows) - 1
+    assert receipt(paid_at=None).pdf()
+
+
 def test_a_date_without_time_zone_is_refused() -> None:
     with pytest.raises(ValueError, match="time zone"):
         receipt(paid_at=datetime(2026, 1, 1))

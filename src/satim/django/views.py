@@ -30,12 +30,18 @@ MAX_EMAILS = 5
 def result(request: HttpRequest, token: uuid.UUID) -> HttpResponse:
     """SATIM sends the customer here. The page asks SATIM itself: the address proves nothing."""
     payment = get_object_or_404(Payment, token=token)
+    status = 200
     if _needs_check(payment):
         try:
             payment.sync()
         except SatimError:
             # The page says "being checked", and `satim_reconcile` will ask again.
             logger.warning("payment %s: SATIM did not answer", payment, exc_info=True)
+        except Exception:
+            # The shop's own receiver failed, maybe after the customer paid. Same page: it says
+            # not to pay twice, and asks again. The status tells your monitoring.
+            logger.exception("payment %s: a signal receiver failed", payment)
+            status = 500
     context = {
         "payment": payment,
         "receipt": payment.receipt,
@@ -46,7 +52,7 @@ def result(request: HttpRequest, token: uuid.UUID) -> HttpResponse:
         "can_email": payment.emails_sent < MAX_EMAILS,
     }
     with translation.override(payment.language):
-        return render(request, "satim/result.html", context)
+        return render(request, "satim/result.html", context, status=status)
 
 
 @never_cache

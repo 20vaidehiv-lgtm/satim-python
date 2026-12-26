@@ -35,7 +35,7 @@ pip install "satim-python[django]"  # ou fastapi, flask
 
 ## L'utiliser
 
-Lancez le faux serveur avec `uv run python -m satim.fake`, puis :
+Lancez le faux serveur avec `python -m satim.fake`, puis :
 
 ```python
 from satim import SatimClient

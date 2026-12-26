@@ -27,7 +27,7 @@ class OrderStatus(IntEnum):
 
 
 _PENDING = {OrderStatus.REGISTERED, OrderStatus.APPROVED, OrderStatus.AUTHENTICATING}
-_REFUSED = {OrderStatus.UNKNOWN_DECLINE, OrderStatus.REVERSED, OrderStatus.DECLINED}
+REFUSED = {OrderStatus.UNKNOWN_DECLINE, OrderStatus.REVERSED, OrderStatus.DECLINED}
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -81,7 +81,7 @@ class Payment:
     @property
     def is_refused(self) -> bool:
         """Refused, cancelled or expired: this order will never be paid."""
-        if self.status in _REFUSED:
+        if self.status in REFUSED:
             return True
         # Code 2 is a refused card. With a "paid" status the answer contradicts itself.
         return self.error_code == "2" and self.status in (None, *_PENDING)

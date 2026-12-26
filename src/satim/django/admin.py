@@ -90,7 +90,10 @@ class PaymentAdmin(_PaymentAdmin):
     @admin.action(description="Check with SATIM", permissions=["view"])
     def check_payments(self, request: HttpRequest, queryset: QuerySet[Payment]) -> None:
         for payment in queryset:
-            self._check(request, payment)
+            if not self._check(request, payment):
+                text = "SATIM does not answer: the next payments were not checked"
+                self.message_user(request, text, messages.ERROR)
+                break
 
     def get_urls(self) -> list[URLPattern]:
         manage = self.admin_site.admin_view(self.manage_view)
@@ -144,17 +147,19 @@ class PaymentAdmin(_PaymentAdmin):
         name = f"{self.admin_site.name}:satim_payment_manage"
         return HttpResponseRedirect(reverse(name, args=[payment.pk]))
 
-    def _check(self, request: HttpRequest, payment: Payment) -> None:
+    def _check(self, request: HttpRequest, payment: Payment) -> bool:
+        """Returns `False` if SATIM does not answer."""
         try:
             payment.sync()
         except SatimError as error:
             self.message_user(request, f"{payment}: {error}", messages.ERROR)
-            return
+            return isinstance(error, SatimApiError)
         if payment.problem:
             self.message_user(request, f"{payment}: {payment.problem}", messages.WARNING)
         else:
             state = payment.get_state_display()
             self.message_user(request, f"{payment}: {state}", messages.SUCCESS)
+        return True
 
     def _refund(self, request: HttpRequest, payment: Payment, form: RefundForm) -> None:
         amount = form.cleaned_data["amount"]

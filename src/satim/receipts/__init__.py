@@ -28,8 +28,8 @@ class Receipt:
     order_id: str
     order_number: str
     amount: Decimal
-    paid_at: datetime
-    """With its time zone. The receipt shows the time in Algiers."""
+    paid_at: datetime | None
+    """With its time zone. The receipt shows the time in Algiers, or no date for `None`."""
     approval_code: str | None = None
     message: str | None = None
     masked_card: str | None = None
@@ -37,14 +37,22 @@ class Receipt:
     language: Language = "fr"
 
     def __post_init__(self) -> None:
-        if self.paid_at.tzinfo is None:
+        if self.paid_at is not None and self.paid_at.tzinfo is None:
             raise ValueError("paid_at needs a time zone")
 
     @classmethod
     def of(
-        cls, payment: Payment, *, merchant: str, paid_at: datetime, language: Language = "fr"
+        cls,
+        payment: Payment,
+        *,
+        merchant: str,
+        paid_at: datetime | None = None,
+        language: Language = "fr",
     ) -> Self:
-        """The receipt of a payment that `confirm()` or `status()` returned."""
+        """The receipt of a payment that `confirm()` or `status()` returned.
+
+        `paid_at` is used if SATIM does not give the date: only `status()` has it.
+        """
         if not (payment.is_paid or payment.is_refunded):
             raise ValueError(f"order {payment.order_id} is not paid: it has no receipt")
         amount = payment.amount or Decimal(0)
@@ -71,12 +79,13 @@ class Receipt:
         """The lines of the receipt: a label and its value. Empty ones are left out."""
         texts = TEXTS[self.language]
         refunded = format_amount(self.refunded, self.language) if self.refunded else ""
+        date = f"{self.paid_at.astimezone(ALGIERS):%d/%m/%Y %H:%M}" if self.paid_at else ""
         rows = [
             (texts.merchant, self.merchant),
             (texts.order_number, self.order_number),
             (texts.order_id, self.order_id),
             (texts.approval_code, self.approval_code or ""),
-            (texts.date, f"{self.paid_at.astimezone(ALGIERS):%d/%m/%Y %H:%M}"),
+            (texts.date, date),
             (texts.amount, format_amount(self.amount, self.language)),
             (texts.refunded, refunded),
             (texts.method, texts.method_name),
