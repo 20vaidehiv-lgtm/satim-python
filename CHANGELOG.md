@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Django app (`satim.django`, extra `django`): payment and refund models, signals sent once, result page, checkout tag, admin with refunds, and the `satim_reconcile` command. For Django 5.2 to 6.1.
+- Payment receipt (`satim.receipts`, extra `pdf`) in Arabic, French and English, with a PDF.
+- `Payment.paid_at`: when the customer paid, if SATIM gives it.
 - Core client, sync (`SatimClient`) and async (`AsyncSatimClient`): register, confirm, status and refund, with amounts in dinars and typed answers and errors.
 - Fake SATIM server, from the command line (`python -m satim.fake`) or inside tests (`satim.fake.FakeSatim`): accepted, refused, abandoned and never confirmed payments.
 - `examples/quickstart.py`: a payment from start to end without a SATIM account.

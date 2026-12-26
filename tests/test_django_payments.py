@@ -12,7 +12,8 @@ import pytest
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import CommandError, call_command
 from django.db import connection, transaction
-from django.test import RequestFactory
+from django.test import Client, RequestFactory
+from django.urls import reverse
 from django.utils import timezone, translation
 from pytest_django.fixtures import Settings
 
@@ -29,6 +30,7 @@ from satim.fake import FakeSatim, Refusal
 from tests.conftest import Line
 
 State = Payment.State
+REFUND_500 = {"action": "refund", "amount": "500"}
 
 
 def new_payment(**changes: Any) -> Payment:
@@ -310,6 +312,17 @@ def test_a_refund_refuses_to_run_in_a_transaction(shop: list[str], fake: FakeSat
         payment.refund()
     payment.refund()
     assert payment.state == State.REFUNDED
+
+
+@pytest.mark.django_db(transaction=True)
+def test_the_admin_refunds_with_atomic_requests(
+    shop: list[str], fake: FakeSatim, admin_client: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payment = paid_payment(fake)
+    monkeypatch.setitem(connection.settings_dict, "ATOMIC_REQUESTS", True)
+    admin_client.post(reverse("admin:satim_payment_manage", args=[payment.pk]), REFUND_500)
+    payment.refresh_from_db()
+    assert payment.amount_left == 1000
 
 
 # Several processes at once: SQLite has no row locks, so this needs PostgreSQL
