@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-27
+
+Changes made by contributors. Still alpha, tested on the fake server only.
+
 ### Added
 
 - `satim.new_order_number()` generates a 10-character order number without Django (#22).
@@ -53,6 +57,7 @@ First release. Alpha: tested on the fake server only, never on the real gateway.
 - `examples/quickstart.py`: a payment from start to end without a SATIM account.
 - Project setup: packaging, tests, linting and continuous integration.
 
-[Unreleased]: https://github.com/aachraf94/satim-python/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/aachraf94/satim-python/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/aachraf94/satim-python/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/aachraf94/satim-python/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/aachraf94/satim-python/releases/tag/v0.1.0
