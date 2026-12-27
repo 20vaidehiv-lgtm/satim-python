@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- PDF receipts preserve Tamazight letters by using a small SIL OFL licensed fallback font (#13).
+
 ## [0.1.1] - 2026-12-26
 
 Fixes from a full review of the code. Still alpha, tested on the fake server only.

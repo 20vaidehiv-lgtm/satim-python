@@ -71,6 +71,14 @@ def test_a_long_merchant_name_stays_on_the_page() -> None:
     assert "3020" in reader.pages[0].extract_text()
 
 
+def test_tamazight_letters_are_preserved_in_the_pdf() -> None:
+    merchant = "Taẓrut n Ɣerdaya: ɛ č ǧ ḍ ḥ ṛ ṣ ṭ ẓ Ɛ Č Ǧ Ḍ Ḥ Ṛ Ṣ Ṭ Ẓ"
+    reader = PdfReader(io.BytesIO(receipt(merchant=merchant).pdf()))
+
+    extracted = "".join(reader.pages[0].extract_text().split())
+    assert "".join(merchant.split()) in extracted
+
+
 def test_without_the_pdf_extra_the_error_says_what_to_install(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
