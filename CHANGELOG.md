@@ -10,7 +10,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- PDF receipts preserve Tamazight letters by using a small SIL OFL licensed fallback font (#13).
+- PDF receipts preserve Tamazight letters, including additional Latin letters and Tifinagh, using small SIL OFL licensed fallback fonts (#13, #17).
 - PDF receipts NFC-normalize text so decomposed Tamazight letters stay readable (#18).
 - The refused page no longer shows SATIM's text when it can say "accepted" (`OrderStatus` 3 with `respCode` 00), but our own sentence (#35).
 
