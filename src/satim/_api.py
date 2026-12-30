@@ -5,8 +5,6 @@ There is no network code here, so the sync and async clients share all of it.
 import json
 import re
 import warnings
-import json
-import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
