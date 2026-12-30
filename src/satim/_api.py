@@ -2,7 +2,9 @@
 
 There is no network code here, so the sync and async clients share all of it.
 """
-
+import json
+import re
+import warnings
 import json
 import re
 from collections.abc import Callable, Mapping
@@ -116,6 +118,17 @@ class Api:
             if not value:
                 raise SatimValidationError(f"{name} is empty")
         _check_url("base_url", base_url)
+        parts = urlsplit(base_url)
+        if parts.scheme == "http" and parts.hostname not in {
+            "localhost",
+            "127.0.0.1",
+            "::1",
+        }:
+            warnings.warn(
+                "SATIM credentials will be sent without HTTPS",
+                UserWarning,
+                stacklevel=2,
+            )
         self.username = username
         self.base_url = base_url.rstrip("/")
         self._password = password
