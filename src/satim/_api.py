@@ -21,7 +21,7 @@ CERTIFICATION_URL = "https://test2.satim.dz/payment/rest"
 STAGING_URL = "https://test.satim.dz/payment/rest"
 """For merchants who are already certified."""
 PRODUCTION_URL = "https://cib.satim.dz/payment/rest"
-"""Real money. Some public sources use `https://satim.dz/payment/rest`: check your own guide."""
+"""Production payment gateway. Public integration sources identify cib.satim.dz as the gateway host."""
 
 DZD = "012"
 MIN_CENTIMES = 50_00
